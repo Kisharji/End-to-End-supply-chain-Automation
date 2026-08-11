@@ -1,0 +1,12 @@
+[build]
+  base = "frontend"
+  command = "npm ci --omit=dev --legacy-peer-deps && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NPM_FLAGS = "--omit=dev --legacy-peer-deps"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
