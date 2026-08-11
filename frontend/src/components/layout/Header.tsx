@@ -1,11 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import { useLocation } from 'react-router'
 import {
-  Search, Bell, ChevronDown, User, LogOut,
+  Search, Bell, ChevronDown, User,
   Settings, RefreshCw, Command
 } from 'lucide-react'
-import { useAuthStore } from '@/stores/authStore'
-import { getInitials } from '@/lib/utils'
 
 const BREADCRUMB_MAP: Record<string, string> = {
   '/dashboard': 'Overview',
@@ -22,8 +20,6 @@ const BREADCRUMB_MAP: Record<string, string> = {
 }
 
 export function Header() {
-  const user = useAuthStore((s) => s.user)
-  const logout = useAuthStore((s) => s.logout)
   const location = useLocation()
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -132,9 +128,9 @@ export function Header() {
               className="flex items-center justify-center rounded-full"
               style={{ width: 26, height: 26, background: 'var(--color-accent-primary)', fontSize: 12, fontWeight: 600, color: '#fff' }}
             >
-              {user ? getInitials(user.full_name) : <User size={14} color="#fff" strokeWidth={2.5} />}
+              <User size={14} color="#fff" strokeWidth={2.5} />
             </div>
-            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--color-text-primary)' }}>{user?.full_name?.split(' ')[0] ?? 'Admin'}</span>
+            <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--color-text-primary)' }}>Admin</span>
             <ChevronDown size={14} style={{ color: 'var(--color-text-muted)' }} />
           </button>
 
@@ -154,8 +150,8 @@ export function Header() {
               }}
             >
               <div style={{ padding: '16px', borderBottom: '1px solid var(--color-border-subtle)', background: 'var(--color-bg-primary)' }}>
-                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)' }}>{user?.full_name ?? 'System Admin'}</div>
-                <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2, fontWeight: 500 }}>{user?.email ?? 'admin@shopsphere.com'}</div>
+                <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)' }}>System Admin</div>
+                <div style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2, fontWeight: 500 }}>ShopSphere Control Tower</div>
               </div>
               <div style={{ padding: '8px' }}>
                 {[
@@ -173,17 +169,6 @@ export function Header() {
                     {label}
                   </button>
                 ))}
-                <div style={{ borderTop: '1px solid var(--color-border-subtle)', margin: '8px 0' }} />
-                <button
-                  className="flex items-center gap-3 w-full text-left rounded-lg transition-colors duration-150"
-                  style={{ padding: '8px 12px', fontSize: 13, fontWeight: 500, color: 'var(--color-status-error)', background: 'none', border: 'none', cursor: 'pointer' }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'rgba(239, 68, 68, 0.1)' }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent' }}
-                  onClick={logout}
-                >
-                  <LogOut size={16} />
-                  Sign Out
-                </button>
               </div>
             </div>
           )}

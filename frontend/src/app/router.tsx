@@ -1,9 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router'
 import { MainLayout } from '@/components/layout'
-import { useAuthStore } from '@/stores/authStore'
 
 // ── Layout pages ──────────────────────────────────────────
-import LoginPage from '@/features/auth/components/LoginPage'
 import DashboardPage from '@/features/dashboard/components/DashboardPage'
 import SettingsPage from '@/features/settings/components/SettingsPage'
 import PlaceholderPage from '@/components/common/PlaceholderPage'
@@ -19,19 +17,12 @@ import RAGPage from '@/features/rag/components/RAGPage'
 import InventoryPage from '@/features/inventory/components/InventoryPage'
 import AuditLogPage from '@/features/audit/pages/AuditLogPage'
 
-// ── Auth guard ────────────────────────────────────────────
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  if (!isAuthenticated) return <Navigate to="/login" replace />
-  return <>{children}</>
-}
-
 export function AppRouter() {
   return (
     <Routes>
-      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login" element={<Navigate to="/dashboard" replace />} />
 
-      <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
+      <Route path="/" element={<MainLayout />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
 
         {/* Core */}
