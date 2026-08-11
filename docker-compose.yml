@@ -1,0 +1,72 @@
+# ============================================================
+# ShopSphere Control Tower — Docker Compose (Production)
+# ============================================================
+# Usage:
+#   docker compose up -d --build
+#   docker compose logs -f
+#   docker compose down -v   (removes volumes too)
+# ============================================================
+
+name: shopsphere
+
+services:
+  # ---- PostgreSQL Database ----
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shopsphere
+      POSTGRES_PASSWORD: shopsphere_secret
+      POSTGRES_DB: shopsphere
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsphere -d shopsphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - shopsphere-net
+
+  # ---- FastAPI Backend ----
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://shopsphere:shopsphere_secret@postgres:5432/shopsphere
+      APP_ENV: production
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - shopsphere-net
+
+  # ---- React Frontend (Nginx) ----
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - shopsphere-net
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  shopsphere-net:
+    driver: bridge

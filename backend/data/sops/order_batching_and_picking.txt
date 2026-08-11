@@ -1,0 +1,34 @@
+# Order Batching and Picking Guidelines
+
+## 1. Introduction
+This SOP covers the methodologies for order batching, wave generation, and picking strategies to ensure maximum throughput in the warehouse, especially during high-volume periods such as Festive Seasons.
+
+## 2. Order Batching Strategies
+Batching algorithms automatically group orders to minimize picker travel time.
+- **Single-Item Batching**: High-velocity single-item orders are batched into groups of 50-100. These are picked directly into shipping mailers to bypass the sortation step.
+- **Multi-Item Batching (Wave Picking)**: Complex orders are grouped into waves based on carrier cutoff times and delivery zones. Waves are typically released 4 hours prior to the dock door departure.
+- **Priority Batching**: Next-Day Delivery (NDD) and express orders bypass standard wave schedules and are pushed directly to the top of the queue for the closest available associate.
+
+## 3. Picking Methodologies
+### 3.1 Zone Picking
+The warehouse is divided into defined zones (e.g., Electronics, Apparel, Large Appliances).
+- Associates remain in their assigned zones.
+- Orders requiring items from multiple zones are passed via the automated conveyor belt to the consolidation area.
+- This minimizes congestion in aisles and reduces associate fatigue.
+
+### 3.2 Multi-Order Binning (Pick-to-Cart)
+For smaller items, associates use pick-carts with multiple bins.
+- The handheld terminal or AR glasses direct the picker to a location.
+- Upon picking, the system instructs which specific bin on the cart the item belongs to (e.g., "Place 1x SKU-999 in Bin A3").
+- Scanning the barcode on both the item and the bin is mandatory to prevent cross-contamination of orders.
+
+## 4. Festive Season High-Volume Procedures
+During peak events (e.g., Diwali, Big Billion Days):
+- **Continuous Flow Wave**: Standard discrete wave picking is suspended. The Warehouse Execution System (WES) continuously feeds new tasks to pickers as soon as they complete a pick.
+- **Automated Routing**: All multi-zone orders are routed via the high-speed cross-belt sorter to drastically reduce manual consolidation time.
+- **Temporary Labor**: All temporary associates must be assigned to single-item batching only, which requires minimal training.
+
+## 5. AI Agent Interventions & Digital Twin Simulation
+During specific digital twin scenarios or simulated stress tests, standard order batching is subjected to AI override:
+- **Dynamic AI Batching**: An AI Agent may override standard wave generation, utilizing real-time digital twin data to route pickers dynamically around congested aisles.
+- If a simulation triggers an agent intervention, pickers will receive real-time re-routing instructions on their AR glasses or handheld terminals, superseding any previously generated wave lists.

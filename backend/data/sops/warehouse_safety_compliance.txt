@@ -1,0 +1,27 @@
+WAREHOUSE SAFETY COMPLIANCE & HAZMAT PROTOCOL
+
+1. GENERAL SAFETY & PPE REQUIREMENTS
+All personnel on the floor across the 5 ShopSphere hubs (Mumbai, Delhi NCR, Pune, Lucknow, Jaipur, Kochi, Kolkata) must adhere strictly to Personal Protective Equipment (PPE) standards.
+- High-visibility vests (Class 2) and steel-toed boots (ASTM F2413 compliant) are mandatory in all active zones.
+- Hard hats are required in high-rack zones (Zones 4, 5, 6) where reach trucks operate.
+- Safety gloves (Cut level 3 minimum) are required for handling inbound corrugated boxes or pallets.
+
+2. FORKLIFT & MATERIAL HANDLING EQUIPMENT (MHE)
+- Only OSHA-certified operators may operate Reach Trucks, Pallet Jacks, or Counterbalance Forklifts.
+- Speed limits inside the warehouse are strictly 5 km/h.
+- A 3-meter exclusion zone must be maintained around all active MHE. Pedestrians must yield to MHE at all intersections and utilize designated walkway paths marked by yellow floor tape.
+- Daily pre-shift inspections (brakes, hydraulics, battery) are mandatory and must be logged into the ShopSphere MHE dashboard.
+
+3. HAZARDOUS MATERIAL (HAZMAT) HANDLING
+- Products classified as HAZMAT (e.g., lithium-ion batteries in electronics, certain cosmetics/chemicals) must be stored exclusively in designated Hazmat cages (Zone H).
+- Zone H is equipped with specialized ventilation and secondary containment spill pallets.
+- Spills must be reported immediately to the Shift Supervisor. The "Spill Response Kit (SRK-100)" must be deployed for any chemical leaks.
+- Do not mix flammable goods with oxidizers on the same storage rack.
+
+4. FIRE SAFETY & EMERGENCY EVACUATION
+- Fire extinguishers (ABC dry chemical) are located every 50 feet. Fire exits must never be blocked by pallets or staging inventory.
+- In the event of a fire alarm, all personnel must immediately cease operations, leave MHE in a safe parked state (forks down, key removed if safe to do so), and proceed to the designated Assembly Point outside the facility.
+- Full evacuation drills are conducted quarterly.
+
+5. INCIDENT REPORTING
+Any safety incident or near-miss must be logged into the ShopSphere Control Tower within 2 hours of occurrence. The Transport Agent and KPI Agent will adjust performance metrics and route safety scores accordingly.

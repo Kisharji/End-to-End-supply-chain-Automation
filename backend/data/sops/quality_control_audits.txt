@@ -1,0 +1,22 @@
+# Quality Control (QC) Audits
+
+## 1. Scope
+This SOP applies to all outbound shipments leaving ShopSphere fulfillment centers. The objective is to minimize customer returns due to missing items, incorrect products, or damaged packaging.
+
+## 2. Checkpoints at Packing Stations
+Every packing station is equipped with automated and manual QC tools.
+- **Barcode Validation**: The packer must scan the shipping mailer, then scan the barcode of every item going into the box. The system will flash green only if all items match the customer's order perfectly.
+- **Weight Variance Check**: Once packed, the parcel passes over an in-line weight scale on the conveyor. The system compares the actual weight against the theoretical weight (sum of all item weights + box weight). If the variance exceeds 50 grams, the parcel is automatically diverted to the QC Exception Lane.
+- **Tamper-Evident Sealing**: All high-value electronics (above $500) must be sealed using ShopSphere custom tamper-evident security tape. Standard paper tape is not permitted for these items.
+
+## 3. Manual QC Exception Handling
+Parcels diverted to the QC Exception Lane must be inspected manually by a Level 2 Supervisor.
+- **Visual Inspection**: Check the box for external damage, crushed corners, or fluid spills.
+- **Repackaging**: If the weight variance is caused by missing items, the order must be cancelled from the current manifest and sent back to the pick floor as a high-priority pick task. The original box is unpacked, and its contents are returned to inventory.
+- **Label Placement**: Ensure the shipping label is completely flat and not wrapped around the edge of the box, as this will prevent automated carrier scanners from reading the barcode.
+
+## 4. Random Sampling Audits
+Quality Control Managers perform random audits on 2% of all outbound volume daily.
+- Managers pull sealed packages directly from the outbound dock.
+- They open the package and verify the exact contents against the digital manifest.
+- Any discrepancy found during a random audit triggers an immediate review of the packer's station history for the last 4 hours.

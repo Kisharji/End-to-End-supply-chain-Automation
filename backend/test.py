@@ -1,0 +1,1 @@
+import urllib.request, time; start = time.time(); req = urllib.request.Request('http://localhost:8000/api/v1/rag/query', data=b'{\"query\":\"hello\"}', headers={'Content-Type': 'application/json'}); print(urllib.request.urlopen(req).read()); print(time.time() - start)

@@ -1,0 +1,44 @@
+# ============================================================
+# ShopSphere Control Tower — Docker Compose (Development)
+# ============================================================
+# Usage (extends production compose, no PostgreSQL — uses SQLite):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+# ============================================================
+
+services:
+  # ---- Disable PostgreSQL in dev (use SQLite) ----
+  postgres:
+    profiles:
+      - production-only
+
+  # ---- Backend with hot reload ----
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    volumes:
+      - ./app:/app/app:cached
+      - ./data:/app/data:cached
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:///./shopsphere.db
+      APP_ENV: development
+      LOG_LEVEL: DEBUG
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    depends_on: {}
+
+  # ---- Frontend with Vite dev server ----
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      target: builder
+    volumes:
+      - ./frontend/src:/app/src:cached
+      - ./frontend/public:/app/public:cached
+      - ./frontend/index.html:/app/index.html:cached
+      - ./frontend/vite.config.ts:/app/vite.config.ts:cached
+    ports:
+      - "5173:5173"
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+    depends_on:
+      - backend

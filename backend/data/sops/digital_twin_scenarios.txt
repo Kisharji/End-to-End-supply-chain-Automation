@@ -1,0 +1,30 @@
+# Digital Twin Simulation Scenarios
+
+## 1. Overview
+This document outlines standard parameters and AI agent protocols for running digital twin simulations of the warehouse network. Simulations allow us to validate operational resilience under stress conditions without impacting physical operations.
+
+## 2. Key Scenarios
+
+### Scenario A: Network Latency / RFID Outage Simulation
+- **Trigger Condition**: Simulated network degradation where physical node response time exceeds 500ms or nodes drop offline.
+- **Agent Protocol**: 
+  - AI Agent automatically flags affected zones in the dashboard as "SIMULATED DEGRADED".
+  - Agent triggers the fallback counting mechanism using last-known inventory states.
+  - Generates alerts for operations to temporarily suspend complex multi-zone picks in the simulated affected areas.
+
+### Scenario B: Sudden Spike in Return Processing (RMA Surge)
+- **Trigger Condition**: Inbound return volume exceeds 300% of the normal baseline within a 2-hour window.
+- **Agent Protocol**:
+  - AI Agent re-allocates 40% of the put-away labor dynamically to the RMA processing dock.
+  - Simulation verifies if the cross-belt sorter can handle the overflow or if temporary accumulation buffers need to be activated.
+  - AI Agent generates an automated staffing recommendation based on the simulated bottleneck.
+
+### Scenario C: Route Optimization Stress Test
+- **Trigger Condition**: High volume of priority (NDD) orders injected simultaneously with restricted aisle access.
+- **Agent Protocol**:
+  - AI Agent overrides standard wave picking.
+  - Implements dynamic batching, continuously routing pickers around congested aisles in real-time.
+  - Simulation tracks the delta between standard wave picking completion time and dynamic AI-routed completion time.
+
+## 3. Data Integration
+All digital twin simulation data is tagged with `is_simulation: true` to prevent it from skewing actual financial and operational metrics on the main dashboard, unless viewed under the specific simulation context.

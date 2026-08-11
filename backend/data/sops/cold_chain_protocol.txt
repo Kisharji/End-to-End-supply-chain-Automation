@@ -1,0 +1,11 @@
+Cold Chain Protocol — Grocery Category
+
+1. Temperature limits:
+   - For fresh grocery and dairy products: keep temperature between 2°C and 8°C.
+   - For frozen items: keep temperature below -18°C.
+2. Alerts and SLA:
+   - If temperature sensor triggers alert (e.g. above 8°C for > 30 minutes):
+     - Flag shipment immediately for inspection on arrival.
+     - Automatically notify carrier to check cooling compressor power.
+3. Logistics nodes:
+   - Mumbai FC (WH-MUM-01) and Bangalore FC (WH-BLR-01) are active cold-storage facilities.

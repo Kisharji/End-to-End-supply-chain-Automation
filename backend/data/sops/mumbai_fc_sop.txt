@@ -1,0 +1,31 @@
+MUMBAI FC (WH-MUM-01) - MASTER OPERATIONS PROTOCOL
+
+1. FACILITY OVERVIEW
+The Mumbai Fulfillment Center is ShopSphere's primary Node handling the Western region.
+- Location: Plot 42, JNPT Industrial Area, Uran, Mumbai, Maharashtra 400707
+- Capacity: 85,000 sqft, divided into 6 specific Zones.
+
+2. CATEGORY SPECIFIC HANDLING IN MUMBAI FC
+Mumbai FC stores and processes specific high-volume categories:
+- Electronics (Smartphones, Laptops, Tablets, Headphones, Smartwatches, Cameras)
+- Fashion (Men's Wear, Women's Wear, Footwear, Accessories, Ethnic Wear)
+- Home & Kitchen (Cookware, Furniture, Decor, Bedding)
+- Beauty & Personal Care (Skincare, Haircare, Makeup)
+- Sports & Fitness
+- Books & Stationery
+- Grocery & Gourmet (Staples, Snacks, Beverages, Organic)
+- Baby & Kids
+
+3. FRAGILE & HAZARDOUS HANDLING
+- Electronics and certain Home & Kitchen items are marked `is_fragile = true`. 
+- Fragile items MUST be packed with double-layered bubble wrap and placed in reinforced corrugated boxes (SKU Box Type: C-44).
+- RFID tags for fragile items must be scanned manually using handheld readers if ESP32 stationary gates fail to read due to metallic interference from the packaging.
+
+4. RFID ESP32 GATE PROTOCOL
+- Mumbai FC relies on ESP32 RFID readers installed at all 6 Zone Entry Gates (RDR-WH-MUM-01-Z01 through Z06).
+- If an ESP32 device goes offline (`status="offline"`), the Warehouse Manager must switch to manual barcode scanning immediately to prevent inventory drift. 
+- "tag_read" events that lack a corresponding "tag_exit" within 48 hours for shipped items must trigger a `lost_inventory` incident.
+
+5. ESCALATION MATRIX
+- Warehouse Manager: Admin User (admin@shopsphere.com)
+- If Current Utilization > 90%, halt all inbound shipments from suppliers and reroute inbound to Pune Hub (PH-PUN-01).

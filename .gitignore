@@ -1,0 +1,78 @@
+# ============================================================
+# ShopSphere Control Tower — .gitignore
+# ============================================================
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+*.whl
+
+# ---------- Node / Frontend ----------
+node_modules/
+frontend/dist/
+.vite/
+*.tsbuildinfo
+.eslintcache
+
+# ---------- Environment ----------
+.env
+.env.local
+.env.*.local
+# Keep the example!
+!.env.example
+
+# ---------- Database ----------
+*.db
+*.sqlite
+*.sqlite3
+
+# ---------- IDE / Editor ----------
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Docker ----------
+docker/volumes/
+
+# ---------- Logs ----------
+*.log
+logs/
+
+# ---------- Data ----------
+data/*
+!data/.gitkeep
+
+# ---------- Coverage ----------
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+*.py,cover
+
+# ---------- Misc ----------
+*.bak
+*.tmp
+*.temp
+.cache/

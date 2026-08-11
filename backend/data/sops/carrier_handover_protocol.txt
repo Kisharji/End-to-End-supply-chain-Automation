@@ -1,0 +1,20 @@
+# Carrier Handover Protocol
+
+## 1. Objective
+This SOP outlines the procedures for handing over sorted outbound shipments to external logistics partners (Tier-1 carriers such as BlueDart, Delhivery, Amazon Shipping). It ensures accurate custody transfer, minimizes handover delays, and secures all trailers before departure.
+
+## 2. Dock Door Scheduling
+Carrier arrivals must be strictly managed to prevent dock congestion.
+- **Time Slots**: Carriers must book a 30-minute dock window via the ShopSphere Logistics Portal 24 hours in advance.
+- **Late Arrivals**: If a carrier misses their window by more than 15 minutes, they are placed in the standby yard and will only be allocated a dock door if one becomes vacant. ShopSphere retains the right to penalize carriers for repeated tardiness.
+
+## 3. Handover and Manifesting
+All physical handovers must be accompanied by digital custody transfer.
+- **Staging**: Pallets assigned to a specific carrier are staged in the outbound lanes directly facing the allocated dock door.
+- **Electronic Manifest Signing (e-POD)**: The carrier's driver must physically verify the total pallet count. Once verified, the ShopSphere dock manager and the driver must co-sign the digital manifest on the mobile terminal. Paper manifests are strictly prohibited.
+- **Discrepancies**: If the driver disputes the pallet count or finds damaged pallets, a Level 3 Hub Manager must be called immediately to resolve the discrepancy before the manifest is signed.
+
+## 4. Trailer Loading Procedures
+- **Weight Distribution**: Pallets must be loaded starting from the nose of the trailer, distributing weight evenly across the axles.
+- **Securing the Load**: Heavy pallets (e.g., appliances) must be strapped down using load bars or heavy-duty ratchet straps to prevent shifting during transit.
+- **Security Screening and Sealing**: Once loading is complete, a ShopSphere security officer inspects the trailer. The officer affixes a serialized bolt seal to the trailer door. The seal number is digitally logged in the e-POD. If a trailer arrives at a destination hub with a broken or mismatched seal, the entire load is flagged for a full security audit.

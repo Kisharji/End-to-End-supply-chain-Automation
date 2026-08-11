@@ -1,0 +1,27 @@
+INVENTORY RESTOCK PLAYBOOK & SAFETY STOCK PROTOCOLS
+
+1. OVERVIEW
+This playbook is the single source of truth for the Inventory Agent to calculate safety stock deficits and generate purchase orders (POs) across all 5 warehouses (Mumbai FC, Delhi NCR Hub, etc.).
+
+2. SAFETY STOCK DEFICIT ALERTS
+A safety stock deficit occurs when `quantity_on_hand` drops below the predefined `safety_stock` threshold for a specific SKU.
+When this occurs, the Inventory Agent MUST generate a `restock` recommendation.
+
+3. RESTOCK FORMULA BY CATEGORY
+The quantity to restock (`proposed_quantity`) varies based on the product category to optimize cash flow and warehouse space:
+
+A. Grocery & Gourmet (High Perishability)
+- Formula: Restock Quantity = Deficit + 30% of Safety Stock.
+- Reason: Items have a strict `shelf_life_days`. Overstocking leads to spoilage.
+
+B. Electronics & High-Value Fashion
+- Formula: Restock Quantity = Deficit + 100% of Safety Stock (Multiplier 2x).
+- Reason: High lead times and high customer demand require strong buffers.
+
+C. Home & Kitchen / Large Items (Furniture)
+- Formula: Restock Quantity = Deficit exactly.
+- Reason: Heavy weights (up to 25kg) and large CBM volumes consume excessive warehouse capacity. Do not overstock.
+
+4. ACTION GENERATION
+When generating a 'restock' action, the proposed_action JSON MUST contain:
+{"action": "create_purchase_order", "sku": "<sku_id>", "quantity": <calculated_quantity>, "warehouse_id": "<warehouse_id>"}

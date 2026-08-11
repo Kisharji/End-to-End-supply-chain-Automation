@@ -1,0 +1,35 @@
+SUPPLIER ESCALATION & DELAY MATRIX
+
+1. OVERVIEW
+This SOP dictates the automated fallback and penalty mechanisms for third-party logistics (3PL) and fulfillment suppliers. The Supplier Agent monitors `reliability_score` and triggers actions based on these thresholds.
+
+2. APPROVED SUPPLIER NETWORK
+ShopSphere utilizes the following tier-1 logistics partners:
+- RapidPack Solutions
+- IndiaLogix Pvt Ltd
+- Delhivery Express
+- BlueDart Supply Chain
+- Mahindra Logistics
+
+3. RELIABILITY THRESHOLDS & ESCALATION
+All suppliers start with a baseline reliability score. Escalations trigger when the score drops:
+
+A. SCORE < 80 (Minor Degradation)
+- Action: Send automated warning email to supplier point-of-contact.
+- Reroute Protocol: No immediate shift, but halt assignment of 'Same Day' or 'Express' priority orders to this supplier.
+
+B. SCORE < 70 (Critical Delay Risk)
+- Action: Trigger `supplier_action` recommendation.
+- Reroute Protocol: Automatically shift 50% of pending load to an alternate tier-1 partner.
+- Fallback Mapping:
+  - If RapidPack Solutions fails -> shift to IndiaLogix Pvt Ltd.
+  - If Delhivery Express fails -> shift to BlueDart Supply Chain.
+  - If Mahindra Logistics fails -> shift to RapidPack Solutions.
+
+C. SCORE < 60 (Contract Breach)
+- Action: Pause all new assignments. Escalate to Procurement Team.
+- Reroute Protocol: 100% of shipments must be redirected to alternate carriers immediately.
+
+4. ACTION GENERATION
+When generating a 'supplier_action', the proposed_action JSON MUST contain:
+{"action": "switch_supplier", "current_supplier": "<name>", "fallback_supplier": "<name>", "divert_percentage": 50}

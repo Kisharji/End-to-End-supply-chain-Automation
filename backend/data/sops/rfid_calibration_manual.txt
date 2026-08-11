@@ -1,0 +1,16 @@
+RFID Calibration Manual ESP32 v2.4
+
+1. Purpose: Guide technicians in installing and troubleshooting virtual RFID ESP32 nodes.
+2. Signal Strength Calibration:
+   - Target signal strength (RSSI) should ideally be between -20 dBm and -65 dBm.
+   - If RSSI drops below -70 dBm, the signal is weak. Antennas must be recalibrated or repositioned immediately.
+3. Offline troubleshooting:
+   - If reader status shows offline or disconnected for more than 5 minutes:
+     - Check power supply.
+     - Connect via console and run command: esp32-diag --device <id>
+   - If event processing buffer size > 50 events, it indicates network lag. Check routing and TCP/IP window size.
+
+4. Digital Twin Verification:
+   - When deploying new physical nodes or during routine audits, an AI Agent protocol requires technicians to verify physical node locations against the digital twin simulation.
+   - Run the simulation sync command on the node. The delta between the physical signal heatmap and the digital twin's expected propagation model should not exceed a 15% threshold.
+   - If the delta exceeds 15%, the AI Agent will flag the node as "Anomalous Calibration" and recommend a physical inspection of the antenna angle or surrounding RF interference.

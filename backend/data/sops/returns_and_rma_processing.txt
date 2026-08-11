@@ -1,0 +1,25 @@
+# Returns and RMA Processing SOP
+
+## 1. Overview
+This Standard Operating Procedure outlines the workflow for processing Return Merchandise Authorizations (RMA), focusing on defective returns, restocking fees, condition grading, and liquidation procedures for ShopSphere Control Tower.
+
+## 2. Condition Grading
+All returned items must be inspected and graded into one of the following categories:
+- **Grade A (Pristine)**: Unopened, original packaging, seal intact. No restocking fee. Item is restocked immediately as new inventory.
+- **Grade B (Open Box)**: Opened packaging, but the item shows no signs of wear. All accessories included. A 10% restocking fee applies (except for apparel). Item is sent to the Open Box Refurbishment zone.
+- **Grade C (Defective/Damaged)**: Visible wear, missing accessories, or non-functional. A 25% restocking fee applies for user damage. If defective out of the box, no fee is applied. Item is sent to the RTV (Return to Vendor) or Liquidation queue.
+
+## 3. Electronics vs. Apparel Returns
+### 3.1 Electronics
+- **Verification**: Cross-reference the serial number on the device with the original order to prevent fraud.
+- **Data Wiping**: For all Grade B electronics, perform a factory reset and secure data wipe before routing to refurbished inventory.
+- **Defective Handling**: Grade C electronics must be evaluated by the internal tech diagnostic team within 48 hours.
+
+### 3.2 Apparel
+- **Hygiene Check**: All apparel must undergo a strict hygiene check. Items smelling of perfume, smoke, or showing wear must be marked as Grade C and liquidated.
+- **Tagging**: If original tags are missing but the item is pristine, it is marked as Grade B.
+
+## 4. Liquidation Procedures
+Items marked for liquidation (mostly Grade C that vendors refuse to accept back) are accumulated in the Liquidation Zone. 
+- Liquidation lots are sold to wholesale partners at a 70-90% discount. 
+- Auctions for liquidation lots are held on the last Thursday of every month.

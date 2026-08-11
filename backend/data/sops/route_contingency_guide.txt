@@ -1,0 +1,29 @@
+ROUTE CONTINGENCY & ESCALATION GUIDE
+
+1. OVERVIEW
+This document outlines the standard operating procedures for handling route congestion, vehicle breakdowns, and traffic disruptions across the ShopSphere logistics network. AI Agents must strictly adhere to these contingencies when making reroute recommendations.
+
+2. MAJOR DELIVERY HUBS & PRIMARY ROUTES
+Our network utilizes 5 core Delivery Hubs supplied by the primary warehouses (Mumbai FC, Delhi NCR Hub):
+- Pune Hub (PH-PUN-01)
+- Lucknow Hub (PH-LKO-01)
+- Jaipur Hub (PH-JAI-01)
+- Kochi Hub (PH-KOC-01)
+- Kolkata Hub (PH-KOL-01)
+
+Primary inter-state logistics utilize NH48, NH44, and NH16.
+
+3. CONGESTION PROTOCOLS
+If the Route Agent detects a `traffic_factor` > 1.8 or status="congested":
+- NH48 Congestion (Mumbai -> Pune Hub / Delhi): Reroute immediately via Old Pune Highway or SH-10.
+- NH44 Congestion (Delhi -> Lucknow / Jaipur): Divert commercial trucks to State Highways during peak hours (08:00 - 11:00 and 17:00 - 20:00).
+- NH16 Congestion (South routes to Kochi / Chennai): Halt dispatch of non-priority (Standard) orders until traffic factor drops below 1.5. Dispatch Express/Same Day orders via smaller `Tata Ace Gold` or `Mahindra Bolero Pickup` vans using local arterial roads.
+
+4. FLEET SPECIFIC RULES
+- Heavy Trucks (Eicher Pro 2049, Tata 407): Strictly prohibited on city inner roads during congestion. Must be held at highway waypoints.
+- Light Commercial Vehicles (Tata Ace Gold, Mahindra Bolero, Ashok Leyland Dost+): Authorized to take residential bypasses if delay exceeds 2 hours.
+- Two-Wheelers / Cargo Autos (Bajaj RE Cargo, TVS XL100): Exempt from major congestion protocols; proceed with standard last-mile delivery routes.
+
+5. ACTION GENERATION
+When generating a 'reroute' action, the proposed_action JSON MUST contain:
+{"action": "reroute_vehicle", "vehicle_id": "<id>", "alternate_route": "<route_name>", "reason": "Congestion factor > 1.8"}
