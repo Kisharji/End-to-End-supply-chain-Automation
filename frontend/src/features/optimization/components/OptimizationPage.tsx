@@ -1,139 +1,193 @@
 import { useState } from 'react'
 import { Panel, SeverityBadge } from '@/components/common/Panel'
 import { Zap, Package, Truck, Users, PlayCircle } from 'lucide-react'
+import api from '@/lib/api'
 
-interface OptResult {
-  title: string; items: { label: string; value: string; highlight?: boolean }[]
+interface OptItem {
+  label: string
+  value: string
+  highlight?: boolean
 }
 
-const MOCK_RESULTS: Record<string, OptResult> = {
-  inventory: {
+interface OptResult {
+  title: string
+  items: OptItem[]
+}
+
+function mapInventoryResult(d: any): OptResult {
+  const high = (d.high_utilization_warehouses || []).map((w: any) => `${w.name} (${w.utilization}%)`).join(', ') || 'None'
+  const low = (d.low_utilization_warehouses || []).map((w: any) => `${w.name} (${w.utilization}%)`).join(', ') || 'None'
+  return {
     title: 'Inventory Allocation',
     items: [
-      { label: 'Transfers recommended', value: '8 transfers' },
-      { label: 'High-util warehouses', value: '2 (BLR >91%, MUM >87%)', highlight: true },
-      { label: 'Low-util targets', value: '1 (HYD 65%)' },
-      { label: 'Estimated saving', value: '₹3.4L / month', highlight: true },
-      { label: 'Rebalance time', value: '~48 hours' },
-      { label: 'SKUs involved', value: '24 SKUs' },
+      { label: 'Transfers recommended', value: `${d.transfers_recommended ?? 0} transfers`, highlight: true },
+      { label: 'High-util warehouses', value: high },
+      { label: 'Low-util targets', value: low },
+      { label: 'Estimated saving', value: `₹${(d.estimated_saving_inr ?? 0).toLocaleString('en-IN')}`, highlight: true },
+      { label: 'Monthly projected', value: `₹${(d.estimated_saving_monthly_inr ?? 0).toLocaleString('en-IN')}` },
     ],
-  },
-  routes: {
+  }
+}
+
+function mapRoutesResult(d: any): OptResult {
+  return {
     title: 'Route Optimization',
     items: [
-      { label: 'Routes analyzed', value: '25 routes' },
-      { label: 'Routes optimized', value: '7 routes', highlight: true },
-      { label: 'Total fuel saving', value: '₹1.8L / month', highlight: true },
-      { label: 'CO₂ reduction', value: '420 kg / month' },
-      { label: 'Avg distance saved', value: '82 km / route' },
-      { label: 'Congested routes', value: '3 (NH48, NH58, SH17)' },
+      { label: 'Routes analyzed', value: `${d.routes_analyzed ?? 0} routes` },
+      { label: 'Routes optimized', value: `${d.routes_optimized ?? 0} routes`, highlight: true },
+      { label: 'Total fuel saving', value: `₹${(d.total_fuel_saving_inr ?? 0).toLocaleString('en-IN')}`, highlight: true },
+      { label: 'CO₂ reduction', value: `${d.co2_reduction_kg ?? 0} kg` },
+      { label: 'Congested lanes', value: String((d.congested_routes || []).length) },
     ],
-  },
-  suppliers: {
+  }
+}
+
+function mapSuppliersResult(d: any): OptResult {
+  const top = d.top_suppliers?.[0]?.name ?? 'N/A'
+  return {
     title: 'Supplier Selection',
     items: [
-      { label: 'Suppliers evaluated', value: '24 suppliers' },
-      { label: 'Top recommendation', value: 'Shadowfax Technologies', highlight: true },
-      { label: 'Avg reliability score', value: '81.4 / 100' },
-      { label: 'Low-reliability flagged', value: '3 suppliers', highlight: true },
-      { label: 'Contract renewals due', value: '2 in 30 days' },
-      { label: 'Quality-adj. ranking', value: 'Completed' },
+      { label: 'Suppliers evaluated', value: `${d.suppliers_evaluated ?? 0} suppliers` },
+      { label: 'Top recommendation', value: top, highlight: true },
+      { label: 'Top-tier candidates', value: `${(d.top_suppliers || []).length} vendors` },
+      { label: 'High-risk flagged', value: `${(d.high_risk_suppliers || []).length} suppliers`, highlight: (d.high_risk_suppliers || []).length > 0 },
     ],
-  },
+  }
 }
 
 export default function OptimizationPage() {
   const [results, setResults] = useState<Record<string, OptResult>>({})
   const [loading, setLoading] = useState<string | null>(null)
 
-  const run = async (key: string) => {
+  const run = async (key: 'inventory' | 'routes' | 'suppliers') => {
     setLoading(key)
-    await new Promise(r => setTimeout(r, 200))
-    setResults(prev => ({ ...prev, [key]: MOCK_RESULTS[key] }))
-    setLoading(null)
+    try {
+      const res = await api.get(`/optimization/${key}`)
+      const mapped =
+        key === 'inventory'
+          ? mapInventoryResult(res.data)
+          : key === 'routes'
+            ? mapRoutesResult(res.data)
+            : mapSuppliersResult(res.data)
+      setResults((prev) => ({ ...prev, [key]: mapped }))
+    } catch (err) {
+      console.error(`Failed to run ${key} optimizer`, err)
+    } finally {
+      setLoading(null)
+    }
   }
 
   const runAll = async () => {
     setLoading('all')
-    await new Promise(r => setTimeout(r, 300))
-    setResults(MOCK_RESULTS)
-    setLoading(null)
+    try {
+      const res = await api.post('/optimization/run-all')
+      setResults({
+        inventory: mapInventoryResult(res.data.inventory_allocation || {}),
+        routes: mapRoutesResult(res.data.route_optimization || {}),
+        suppliers: mapSuppliersResult(res.data.supplier_selection || {}),
+      })
+    } catch (err) {
+      console.error('Failed to run all optimizers', err)
+    } finally {
+      setLoading(null)
+    }
   }
 
   const engines = [
-    { key: 'inventory', label: 'Inventory Allocation', icon: Package, desc: 'Rebalance stock across warehouses to reduce utilization extremes' },
-    { key: 'routes',    label: 'Route Optimization',   icon: Truck,   desc: 'Heuristic greedy route optimizer — reduce fuel cost and delay' },
-    { key: 'suppliers', label: 'Supplier Selection',   icon: Users,   desc: 'Score and rank suppliers by reliability × quality composite' },
+    { key: 'inventory' as const, label: 'Inventory Allocation', icon: Package, desc: 'Rebalance stock across warehouses to reduce utilization extremes' },
+    { key: 'routes' as const, label: 'Route Optimization', icon: Truck, desc: 'Heuristic greedy route optimizer — reduce fuel cost and delay' },
+    { key: 'suppliers' as const, label: 'Supplier Selection', icon: Users, desc: 'Score and rank suppliers by reliability × quality composite' },
   ]
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)' }}>Optimization Engine</h1>
-          <p style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 2 }}>
-            Heuristic optimizers for inventory, routing, and supplier selection
+          <h1 style={{ fontSize: 18, fontWeight: 600, color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}>
+            Optimization Engine
+          </h1>
+          <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2 }}>
+            Heuristic optimizers for inventory allocation, route congestion, and supplier scoring
           </p>
         </div>
-        <button className="btn btn-primary" onClick={runAll} disabled={loading === 'all'}>
-          {loading === 'all'
-            ? <><div style={{ width: 12, height: 12, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />Running…</>
-            : <><Zap size={12} />Run All Optimizers</>
-          }
+        <button type="button" className="btn btn-primary" onClick={runAll} disabled={loading === 'all'}>
+          <Zap size={14} aria-hidden="true" />
+          {loading === 'all' ? 'Running Optimizers…' : 'Run All Optimizers'}
         </button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {engines.map(({ key, label, icon: Icon, desc }) => (
-          <div key={key} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <Panel title={label}>
-              <div style={{ fontSize: 11, color: 'var(--color-text-muted)', marginBottom: 10 }}>{desc}</div>
+          <Panel
+            key={key}
+            title={label}
+            actions={<Icon size={15} aria-hidden="true" style={{ color: 'var(--color-text-muted)' }} />}
+          >
+            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginBottom: 14, lineHeight: 1.5 }}>{desc}</p>
 
-              {results[key] ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {results[key].items.map(item => (
-                    <div key={item.label} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid var(--color-border-subtle)', fontSize: 12 }}>
-                      <span style={{ color: 'var(--color-text-muted)' }}>{item.label}</span>
-                      <span style={{ fontWeight: 500, color: item.highlight ? 'var(--color-accent-blue)' : 'var(--color-text-primary)' }}>{item.value}</span>
-                    </div>
-                  ))}
+            {results[key] ? (
+              <div className="flex flex-col gap-2">
+                {results[key].items.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between gap-2 py-1.5 text-xs"
+                    style={{ borderBottom: '1px solid var(--color-border-subtle)' }}
+                  >
+                    <span style={{ color: 'var(--color-text-muted)' }}>{item.label}</span>
+                    <span
+                      className="tabular-nums font-medium text-right"
+                      style={{ color: item.highlight ? 'var(--color-accent-blue)' : 'var(--color-text-primary)' }}
+                    >
+                      {item.value}
+                    </span>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between pt-2">
                   <SeverityBadge label="Optimization complete" severity="ok" />
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    style={{ fontSize: 11, padding: '3px 8px', minHeight: 26 }}
+                    onClick={() => run(key)}
+                    disabled={loading === key}
+                  >
+                    Re-run
+                  </button>
                 </div>
-              ) : (
-                <button
-                  className="btn btn-default"
-                  style={{ width: '100%', justifyContent: 'center' }}
-                  onClick={() => run(key)}
-                  disabled={loading === key}
-                >
-                  {loading === key
-                    ? <><div style={{ width: 12, height: 12, border: '2px solid var(--color-border-strong)', borderTopColor: 'var(--color-accent-blue)', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />Running…</>
-                    : <><PlayCircle size={12} />Run {label}</>
-                  }
-                </button>
-              )}
-            </Panel>
-          </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-default w-full"
+                onClick={() => run(key)}
+                disabled={loading === key}
+              >
+                <PlayCircle size={14} aria-hidden="true" />
+                {loading === key ? 'Running…' : `Run ${label}`}
+              </button>
+            )}
+          </Panel>
         ))}
       </div>
 
       <Panel title="Optimization Methodology">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, fontSize: 12 }}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
           {[
-            { title: 'Inventory Allocation', points: ['Query warehouses with util >85% and <50%', 'Compute transfer qty = (util_high - 75%) × capacity / 2', 'Rank by proximity and transport cost estimate', 'Return top 10 transfer recommendations'] },
-            { title: 'Route Optimization', points: ['Identify routes with traffic_factor >1.8', 'Apply greedy improvement: reduce factor by 0.5', 'Compute fuel saving = Δfactor × fuel_cost_estimate', 'Recalculate CO₂ at 2.31 kg/litre'] },
-            { title: 'Supplier Selection', points: ['Score = reliability × 0.5 + quality_rating × 10 × 0.5', 'Flag suppliers with score <70 as high-risk', 'Rank top 5 per product category', 'Surface contract renewals due in 30 days'] },
-          ].map(s => (
+            { title: 'Inventory Allocation', points: ['Query warehouses with util >85% and <50%', 'Compute transfer qty based on available stock', 'Estimate holding cost savings per unit', 'Return top transfer recommendations'] },
+            { title: 'Route Optimization', points: ['Identify routes with traffic_factor >1.8', 'Apply greedy improvement: reduce factor by 0.5', 'Compute fuel saving from reduced congestion', 'Recalculate CO₂ at 2.31 kg/litre'] },
+            { title: 'Supplier Selection', points: ['Score = reliability × 0.5 + quality_rating × 10 × 0.5', 'Flag suppliers with score <60 as high-risk', 'Rank top 5 performing suppliers', 'Surface vendor risk ratings in dashboard'] },
+          ].map((s) => (
             <div key={s.title}>
-              <div style={{ fontWeight: 600, color: 'var(--color-text-secondary)', marginBottom: 6 }}>{s.title}</div>
-              <ol style={{ listStyleType: 'decimal', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                {s.points.map(p => <li key={p} style={{ color: 'var(--color-text-muted)', lineHeight: 1.5 }}>{p}</li>)}
+              <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 6 }}>{s.title}</div>
+              <ol className="list-decimal pl-4 flex flex-col gap-1.5">
+                {s.points.map((p) => (
+                  <li key={p} style={{ color: 'var(--color-text-muted)', lineHeight: 1.5 }}>{p}</li>
+                ))}
               </ol>
             </div>
           ))}
         </div>
       </Panel>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   )
 }

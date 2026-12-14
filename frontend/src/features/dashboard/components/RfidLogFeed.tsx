@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
+import { Play, Pause } from 'lucide-react'
 import { Panel } from '@/components/common/Panel'
 
 interface LogLine {
@@ -10,9 +11,9 @@ interface LogLine {
 }
 
 const DEVICES = ['ESP32-WH-MUM-01', 'ESP32-WH-BLR-02', 'ESP32-WH-DEL-01', 'ESP32-WH-HYD-01', 'ESP32-WH-CHN-02']
-const SKUS    = ['EL-00003', 'FA-00128', 'HK-00042', 'GG-00017', 'SF-00089', 'BK-00055', 'BP-00033']
-const EVENTS  = ['tag_read', 'tag_enter', 'tag_exit', 'tag_move']
-const ZONES   = ['Z01', 'Z02', 'Z03', 'Z04', 'Z05', 'Z06']
+const SKUS = ['EL-00003', 'FA-00128', 'HK-00042', 'GG-00017', 'SF-00089', 'BK-00055', 'BP-00033']
+const EVENTS = ['tag_read', 'tag_enter', 'tag_exit', 'tag_move']
+const ZONES = ['Z01', 'Z02', 'Z03', 'Z04', 'Z05', 'Z06']
 
 let _id = 1
 
@@ -45,15 +46,11 @@ export function RfidLogFeed() {
   useEffect(() => {
     if (paused) return
     const interval = setInterval(() => {
-      setLines((prev) => {
-        const next = [genLog(), ...prev].slice(0, 80)
-        return next
-      })
+      setLines((prev) => [genLog(), ...prev].slice(0, 80))
     }, 1200)
     return () => clearInterval(interval)
   }, [paused])
 
-  // Auto-scroll to top on new lines
   useEffect(() => {
     if (containerRef.current && !paused) {
       containerRef.current.scrollTop = 0
@@ -67,15 +64,18 @@ export function RfidLogFeed() {
       noPad
       actions={
         <button
+          type="button"
           className="btn btn-ghost"
-          style={{ fontSize: 10, padding: '2px 6px' }}
+          style={{ fontSize: 11, padding: '2px 8px', minHeight: 26 }}
           onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
         >
-          {paused ? '▶ Resume' : '⏸ Pause'}
+          {paused ? <Play size={11} aria-hidden="true" /> : <Pause size={11} aria-hidden="true" />}
+          {paused ? 'Resume' : 'Pause'}
         </button>
       }
     >
-      <div ref={containerRef} style={{ maxHeight: 270, overflowY: 'auto' }}>
+      <div ref={containerRef} style={{ maxHeight: 260, overflowY: 'auto' }}>
         {lines.map((line) => (
           <div key={line.id} className="log-line">
             <span className="log-ts">{line.ts}</span>
@@ -86,14 +86,15 @@ export function RfidLogFeed() {
       </div>
       <div
         style={{
-          padding: '4px 10px',
+          padding: '6px 12px',
           fontSize: 10,
-          color: 'var(--color-text-disabled)',
+          color: 'var(--color-text-muted)',
           fontFamily: 'var(--font-mono)',
           borderTop: '1px solid var(--color-border-subtle)',
+          background: 'var(--color-bg-secondary)',
         }}
       >
-        {paused ? 'PAUSED' : `LIVE · updating every 1.2s`}
+        {paused ? 'PAUSED' : 'LIVE · updating every 1.2s'}
       </div>
     </Panel>
   )

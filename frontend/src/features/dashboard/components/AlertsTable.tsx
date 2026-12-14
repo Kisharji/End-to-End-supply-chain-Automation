@@ -1,11 +1,10 @@
-import { AlertTriangle, AlertCircle, Info, Circle } from 'lucide-react'
-import { Panel } from '@/components/common/Panel'
-import { SeverityBadge, StatusDot } from '@/components/common/Panel'
+import { useNavigate } from 'react-router'
+import { Panel, SeverityBadge } from '@/components/common/Panel'
 import { DataTable } from '@/components/common/DataTable'
 import type { Column } from '@/components/common/DataTable'
 import { timeAgo } from '@/lib/utils'
 
-interface Alert {
+interface AlertRow {
   id: string
   severity: 'critical' | 'high' | 'warning' | 'info'
   title: string
@@ -15,14 +14,6 @@ interface Alert {
   status: 'active' | 'acknowledged'
 }
 
-const ALERTS: Alert[] = [
-  { id: '1', severity: 'critical', title: 'Low stock — SKU EL-00003 below safety', agent: 'inventory_agent', entity: 'Mumbai WH', ts: new Date(Date.now() - 2 * 60000).toISOString(), status: 'active' },
-  { id: '2', severity: 'high', title: 'Supplier RapidPack delayed 3 days', agent: 'supplier_agent', entity: 'Supply Chain', ts: new Date(Date.now() - 15 * 60000).toISOString(), status: 'active' },
-  { id: '3', severity: 'warning', title: 'Demand spike +340% Electronics', agent: 'demand_agent', entity: 'Bangalore WH', ts: new Date(Date.now() - 32 * 60000).toISOString(), status: 'acknowledged' },
-  { id: '4', severity: 'high', title: 'Route NH48 congestion — 4h delay', agent: 'route_agent', entity: 'Delhi → Lucknow', ts: new Date(Date.now() - 60 * 60000).toISOString(), status: 'active' },
-  { id: '5', severity: 'warning', title: 'Vehicle TN-01-AB-1234 maintenance due', agent: 'transport_agent', entity: 'Chennai Hub', ts: new Date(Date.now() - 120 * 60000).toISOString(), status: 'active' },
-]
-
 const SEV_MAP = {
   critical: 'critical' as const,
   high: 'high' as const,
@@ -30,23 +21,25 @@ const SEV_MAP = {
   info: 'info' as const,
 }
 
-const COLUMNS: Column<Alert>[] = [
+const COLUMNS: Column<AlertRow>[] = [
   {
     key: 'severity',
-    header: 'Sev',
-    width: 60,
+    header: 'Severity',
+    width: 78,
     render: (row) => <SeverityBadge label={row.severity} severity={SEV_MAP[row.severity]} />,
   },
   {
     key: 'title',
     header: 'Alert',
     render: (row) => (
-      <span style={{ fontSize: 12, color: 'var(--color-text-primary)' }}>{row.title}</span>
+      <span className="truncate block max-w-[200px]" title={row.title} style={{ fontSize: 12, color: 'var(--color-text-primary)' }}>
+        {row.title}
+      </span>
     ),
   },
   {
     key: 'agent',
-    header: 'Agent',
+    header: 'Source',
     width: 110,
     render: (row) => (
       <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>
@@ -57,9 +50,11 @@ const COLUMNS: Column<Alert>[] = [
   {
     key: 'ts',
     header: 'Time',
-    width: 80,
+    width: 72,
     render: (row) => (
-      <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>{row.ts}</span>
+      <span className="tabular-nums" style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
+        {row.ts ? timeAgo(row.ts) : '—'}
+      </span>
     ),
   },
   {
@@ -86,14 +81,16 @@ interface AlertsTableProps {
 }
 
 export function AlertsTable({ alerts }: AlertsTableProps) {
-  const rows = alerts.map((a) => ({
+  const navigate = useNavigate()
+
+  const rows: AlertRow[] = alerts.map((a) => ({
     id: a.id,
-    severity: (a.severity === 'critical' || a.severity === 'high' || a.severity === 'info') ? a.severity : 'warning' as any,
+    severity: (a.severity === 'critical' || a.severity === 'high' || a.severity === 'info') ? a.severity : 'warning',
     title: a.title,
     agent: a.source_agent,
     entity: (a.message || '').includes('Mumbai') ? 'Mumbai WH' : (a.message || '').includes('Delhi') ? 'Delhi WH' : 'Supply Chain',
     ts: a.created_at,
-    status: a.status === 'acknowledged' ? 'acknowledged' as const : 'active' as const
+    status: a.status === 'acknowledged' ? 'acknowledged' : 'active',
   }))
 
   const active = rows.filter((a) => a.status === 'active').length
@@ -104,7 +101,12 @@ export function AlertsTable({ alerts }: AlertsTableProps) {
       subtitle={`${active} unresolved`}
       noPad
       actions={
-        <button className="btn btn-ghost" style={{ fontSize: 11, padding: '2px 6px' }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ fontSize: 11, padding: '2px 8px', minHeight: 26 }}
+          onClick={() => navigate('/scenarios')}
+        >
           View all →
         </button>
       }
@@ -113,11 +115,10 @@ export function AlertsTable({ alerts }: AlertsTableProps) {
         columns={COLUMNS}
         rows={rows}
         keyField="id"
-        maxHeight={310}
+        maxHeight={300}
         stickyHeader
         emptyMessage="No active alerts"
       />
     </Panel>
   )
 }
-

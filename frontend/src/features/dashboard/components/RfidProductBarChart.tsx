@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import ReactECharts from 'echarts-for-react'
 import { Panel } from '@/components/common/Panel'
+import { useTheme } from '@/hooks/useTheme'
 import api from '@/lib/api'
 
 interface ProductRFIDData {
@@ -12,8 +13,8 @@ interface ProductRFIDData {
 }
 
 export function RfidProductBarChart() {
+  const { isDark } = useTheme()
   const [data, setData] = useState<ProductRFIDData[]>([])
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchAnalytics = async () => {
@@ -22,127 +23,121 @@ export function RfidProductBarChart() {
         const sorted = res.data.sort((a, b) => (b.in + b.out) - (a.in + a.out))
         setData(sorted.slice(0, 30))
       } catch (err) {
-        console.error("Failed to fetch RFID product analytics", err)
-      } finally {
-        setLoading(false)
+        console.error('Failed to fetch RFID product analytics', err)
       }
     }
-    
+
     fetchAnalytics()
     const interval = setInterval(fetchAnalytics, 5000)
     return () => clearInterval(interval)
   }, [])
 
-  const option = useMemo(() => ({
-    backgroundColor: 'transparent',
-    animation: true,
-    animationDuration: 300,
-    animationEasing: 'cubicOut',
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(255,255,255,0.03)' } },
-      className: 'echarts-tooltip-override',
-      textStyle: { color: '#fafafa', fontSize: 12, fontWeight: 500 },
+  const option = useMemo(() => {
+    const textPrimary = isDark ? '#F8FAFC' : '#0F172A'
+    const textSecondary = isDark ? '#CBD5E1' : '#334155'
+    const axisLabelColor = isDark ? '#94A3B8' : '#475569'
+    const splitLineColor = isDark ? 'rgba(148, 163, 184, 0.08)' : '#E2E8F0'
+    const reversed = [...data].reverse()
+
+    return {
       backgroundColor: 'transparent',
-      borderColor: 'transparent',
-      padding: 0,
-    },
-    legend: {
-      data: ['Stock IN', 'Stock OUT'],
-      textStyle: { color: '#a1a1aa', fontSize: 12, fontWeight: 500 },
-      top: 0,
-      right: 0,
-      itemWidth: 12,
-      itemHeight: 12,
-      icon: 'circle'
-    },
-    grid: {
-      left: '2%',
-      right: '2%',
-      bottom: '0%',
-      top: 32,
-      containLabel: true
-    },
-    xAxis: {
-      type: 'value',
-      splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)', type: 'dashed' } },
-      axisLabel: { color: '#71717a', fontSize: 11 },
-      axisLine: { show: false }
-    },
-    yAxis: {
-      type: 'category',
-      data: [...data].reverse().map(d => `${d.name} (${d.sku})`),
-      axisLabel: { 
-        color: '#d4d4d8', 
-        fontSize: 11,
-        formatter: (val: string) => val.length > 24 ? val.substring(0, 24) + '...' : val
+      animation: true,
+      animationDuration: 250,
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow', shadowStyle: { color: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.03)' } },
+        className: 'echarts-tooltip-override',
+        textStyle: { color: textPrimary, fontSize: 12, fontWeight: 500 },
+        backgroundColor: 'transparent',
+        borderColor: 'transparent',
+        padding: 0,
       },
-      axisLine: { show: false },
-      axisTick: { show: false }
-    },
-    series: [
-      {
-        name: 'Stock IN',
-        type: 'bar',
-        stack: 'total',
-        barWidth: '60%',
-        label: {
-          show: true,
-          formatter: (p: any) => p.value > 0 ? p.value : '',
-          color: '#ffffff',
-          fontSize: 10,
-          fontWeight: 600
-        },
-        itemStyle: { 
-          color: (params: any) => {
-            const dataItem = [...data].reverse()[params.dataIndex]
-            return dataItem?.is_simulation ? '#c026d3' : '#10b981' // fuchsia for simulated IN, emerald for real IN
-          },
-          borderRadius: [0, 0, 0, 0] 
-        },
-        data: [...data].reverse().map(d => d.in)
+      legend: {
+        data: ['Stock IN', 'Stock OUT'],
+        textStyle: { color: axisLabelColor, fontSize: 12, fontWeight: 500 },
+        top: 0,
+        right: 0,
+        itemWidth: 10,
+        itemHeight: 10,
+        icon: 'circle',
       },
-      {
-        name: 'Stock OUT',
-        type: 'bar',
-        stack: 'total',
-        barWidth: '60%',
-        label: {
-          show: true,
-          formatter: (p: any) => p.value > 0 ? p.value : '',
-          color: '#ffffff',
-          fontSize: 10,
-          fontWeight: 600
+      grid: {
+        left: '2%',
+        right: '2%',
+        bottom: '2%',
+        top: 32,
+        containLabel: true,
+      },
+      xAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: splitLineColor, type: 'dashed' } },
+        axisLabel: { color: axisLabelColor, fontSize: 11 },
+        axisLine: { show: false },
+      },
+      yAxis: {
+        type: 'category',
+        data: reversed.map((d) => `${d.name} (${d.sku})`),
+        axisLabel: {
+          color: textSecondary,
+          fontSize: 11,
+          formatter: (val: string) => (val.length > 24 ? `${val.substring(0, 24)}…` : val),
         },
-        itemStyle: { 
-          color: (params: any) => {
-            const dataItem = [...data].reverse()[params.dataIndex]
-            return dataItem?.is_simulation ? '#e879f9' : '#f59e0b' // lighter fuchsia for simulated OUT, amber for real OUT
+        axisLine: { show: false },
+        axisTick: { show: false },
+      },
+      series: [
+        {
+          name: 'Stock IN',
+          type: 'bar',
+          stack: 'total',
+          barWidth: '60%',
+          label: {
+            show: true,
+            formatter: (p: any) => (p.value > 0 ? p.value : ''),
+            color: '#ffffff',
+            fontSize: 10,
+            fontWeight: 600,
           },
-          borderRadius: [0, 4, 4, 0] 
+          itemStyle: {
+            color: (params: any) => (reversed[params.dataIndex]?.is_simulation ? '#2563EB' : '#10B981'),
+          },
+          data: reversed.map((d) => d.in),
         },
-        data: [...data].reverse().map(d => d.out)
-      }
-    ]
-  }), [data])
+        {
+          name: 'Stock OUT',
+          type: 'bar',
+          stack: 'total',
+          barWidth: '60%',
+          label: {
+            show: true,
+            formatter: (p: any) => (p.value > 0 ? p.value : ''),
+            color: '#ffffff',
+            fontSize: 10,
+            fontWeight: 600,
+          },
+          itemStyle: {
+            color: (params: any) => (reversed[params.dataIndex]?.is_simulation ? '#7C3AED' : '#D97706'),
+            borderRadius: [0, 3, 3, 0],
+          },
+          data: reversed.map((d) => d.out),
+        },
+      ],
+    }
+  }, [data, isDark])
 
   return (
-    <Panel
-      title="RFID Stock IN/OUT by Product"
-      subtitle="Total activity across top 30 SKUs"
-      style={{ height: '100%' }}
-    >
-      <div style={{ height: 420, width: '100%', marginTop: 'var(--space-2)' }}>
+    <Panel title="RFID Stock IN/OUT by Product" subtitle="Total activity across top 30 SKUs">
+      <div style={{ height: 400, width: '100%' }}>
         {data.length > 0 ? (
-          <ReactECharts 
-            option={option} 
-            style={{ height: '100%', width: '100%' }} 
+          <ReactECharts
+            option={option}
+            style={{ height: '100%', width: '100%' }}
             notMerge={false}
             lazyUpdate={true}
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--color-text-muted)]">
-            Waiting for RFID simulator events...
+          <div className="flex h-full items-center justify-center text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            Waiting for RFID simulator events…
           </div>
         )}
       </div>

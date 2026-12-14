@@ -5,19 +5,15 @@ interface LoadingSkeletonProps {
 export function LoadingSkeleton({ variant = 'card' }: LoadingSkeletonProps) {
   if (variant === 'dashboard') {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton-shimmer h-28 rounded-xl" />
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="skeleton h-24 rounded-md" />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="skeleton-shimmer h-72 rounded-xl lg:col-span-2" />
-          <div className="skeleton-shimmer h-72 rounded-xl" />
-        </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="skeleton-shimmer h-64 rounded-xl" />
-          <div className="skeleton-shimmer h-64 rounded-xl" />
+          <div className="skeleton h-72 rounded-md lg:col-span-2" />
+          <div className="skeleton h-72 rounded-md" />
         </div>
       </div>
     )
@@ -25,13 +21,13 @@ export function LoadingSkeleton({ variant = 'card' }: LoadingSkeletonProps) {
 
   if (variant === 'row') {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="skeleton-shimmer h-12 rounded-lg" />
+          <div key={i} className="skeleton h-10 rounded-md" />
         ))}
       </div>
     )
   }
 
-  return <div className="skeleton-shimmer h-48 rounded-xl" />
+  return <div className="skeleton h-44 rounded-md" />
 }

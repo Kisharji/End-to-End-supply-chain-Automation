@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { Panel, SeverityBadge, ProgressBar } from '@/components/common/Panel'
 import { DataTable } from '@/components/common/DataTable'
 import type { Column } from '@/components/common/DataTable'
@@ -32,10 +33,10 @@ const COLUMNS: Column<SupplierRow>[] = [
   {
     key: 'score',
     header: 'Overall Score',
-    width: 90,
+    width: 95,
     align: 'right',
     render: (row) => (
-      <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: row.score < 60 ? 'var(--color-status-error)' : 'var(--color-text-primary)' }}>
+      <span className="tabular-nums" style={{ fontSize: 12, fontWeight: 600, color: row.score < 60 ? 'var(--color-status-error)' : 'var(--color-text-primary)' }}>
         {row.score.toFixed(1)}
       </span>
     ),
@@ -43,23 +44,23 @@ const COLUMNS: Column<SupplierRow>[] = [
   {
     key: 'reliability_score',
     header: 'Reliability',
-    width: 100,
+    width: 110,
     render: (row) => (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <div style={{ fontSize: 11, color: row.reliability_score < 75 ? 'var(--color-status-error)' : 'var(--color-status-ok)' }}>
+      <div className="flex flex-col gap-1">
+        <div className="tabular-nums" style={{ fontSize: 11, fontWeight: 600, color: row.reliability_score < 75 ? 'var(--color-status-error)' : 'var(--color-status-ok)' }}>
           {row.reliability_score}%
         </div>
-        <ProgressBar value={row.reliability_score} height={3} />
+        <ProgressBar value={row.reliability_score} height={4} />
       </div>
     ),
   },
   {
     key: 'quality_rating',
     header: 'Quality',
-    width: 70,
+    width: 75,
     align: 'right',
     render: (row) => (
-      <span style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
+      <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
         {row.quality_rating}/5
       </span>
     ),
@@ -67,42 +68,36 @@ const COLUMNS: Column<SupplierRow>[] = [
   {
     key: 'risk',
     header: 'Risk',
-    width: 70,
+    width: 78,
     align: 'center',
     render: (row) => (
-      <SeverityBadge 
-        label={row.risk} 
-        severity={row.risk === 'low' ? 'ok' : row.risk === 'medium' ? 'warning' : 'critical'} 
+      <SeverityBadge
+        label={row.risk}
+        severity={row.risk === 'low' ? 'ok' : row.risk === 'medium' ? 'warning' : 'critical'}
       />
     ),
   },
 ]
 
 export function SupplierMonitoringTable() {
+  const navigate = useNavigate()
   const [suppliers, setSuppliers] = useState<SupplierRow[]>([])
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchSuppliers = async () => {
       try {
         const res = await api.get<OptimizationResponse>('/optimization/suppliers')
-        // Combine high risk and top suppliers, ensuring high risk appears first
         const combined = [
           ...res.data.high_risk_suppliers,
-          ...res.data.top_suppliers
+          ...res.data.top_suppliers,
         ]
-        
-        // Remove duplicates by ID
-        const unique = Array.from(new Map(combined.map(item => [item.supplier_id, item])).values())
-        
+        const unique = Array.from(new Map(combined.map((item) => [item.supplier_id, item])).values())
         setSuppliers(unique)
       } catch (err) {
-        console.error("Failed to fetch suppliers", err)
-      } finally {
-        setLoading(false)
+        console.error('Failed to fetch suppliers', err)
       }
     }
-    
+
     fetchSuppliers()
     const interval = setInterval(fetchSuppliers, 5000)
     return () => clearInterval(interval)
@@ -111,19 +106,24 @@ export function SupplierMonitoringTable() {
   return (
     <Panel
       title="Live Supplier Monitoring"
-      subtitle="High-risk and Top performing vendors"
+      subtitle="High-risk and top performing vendors"
       noPad
       actions={
-        <button className="btn btn-ghost" style={{ fontSize: 11, padding: '2px 6px' }}>
-          View All →
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ fontSize: 11, padding: '2px 8px', minHeight: 26 }}
+          onClick={() => navigate('/optimization')}
+        >
+          View all →
         </button>
       }
     >
-      <DataTable 
-        columns={COLUMNS} 
-        rows={suppliers} 
-        keyField="supplier_id" 
-        stickyHeader 
+      <DataTable
+        columns={COLUMNS}
+        rows={suppliers}
+        keyField="supplier_id"
+        stickyHeader
       />
     </Panel>
   )

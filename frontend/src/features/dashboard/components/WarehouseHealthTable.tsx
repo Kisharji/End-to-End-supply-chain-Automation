@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router'
 import { Panel, ProgressBar, SeverityBadge, StatusDot } from '@/components/common/Panel'
 import { DataTable } from '@/components/common/DataTable'
 import type { Column } from '@/components/common/DataTable'
@@ -8,7 +9,7 @@ interface WHRow {
   id: string
   name: string
   city: string
-  status: 'active' | 'maintenance' | 'degraded' | string
+  status: string
   utilization: number
   onHand: number
   alerts: number
@@ -46,7 +47,7 @@ const COLUMNS: Column<WHRow>[] = [
   {
     key: 'status',
     header: 'Status',
-    width: 80,
+    width: 90,
     render: (row) => (
       <div className="flex items-center gap-1.5">
         <StatusDot status={statusVariant(row.status)} pulse={row.status === 'active'} />
@@ -57,45 +58,34 @@ const COLUMNS: Column<WHRow>[] = [
   {
     key: 'utilization',
     header: 'Utilization',
-    width: 110,
+    width: 115,
     render: (row) => (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <div style={{ fontSize: 11, color: row.utilization > 85 ? 'var(--color-status-error)' : row.utilization > 70 ? 'var(--color-status-warning)' : 'var(--color-status-ok)' }}>
+      <div className="flex flex-col gap-1">
+        <div className="tabular-nums" style={{ fontSize: 11, fontWeight: 600, color: row.utilization > 85 ? 'var(--color-status-error)' : row.utilization > 70 ? 'var(--color-status-warning)' : 'var(--color-status-ok)' }}>
           {row.utilization}%
         </div>
-        <ProgressBar value={row.utilization} height={3} />
+        <ProgressBar value={row.utilization} height={4} />
       </div>
     ),
   },
   {
     key: 'onHand',
     header: 'On Hand',
-    width: 75,
+    width: 85,
     align: 'right',
     render: (row) => (
-      <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text-primary)' }}>
+      <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--color-text-primary)' }}>
         {row.onHand.toLocaleString('en-IN')}
-      </span>
-    ),
-  },
-  {
-    key: 'orders24h',
-    header: 'Orders 24h',
-    width: 80,
-    align: 'right',
-    render: (row) => (
-      <span style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', color: 'var(--color-text-primary)' }}>
-        {row.orders24h.toLocaleString('en-IN')}
       </span>
     ),
   },
   {
     key: 'fillRate',
     header: 'Fill Rate',
-    width: 70,
+    width: 75,
     align: 'right',
     render: (row) => (
-      <span style={{ fontSize: 12, color: row.fillRate < 95 ? 'var(--color-status-warning)' : 'var(--color-status-ok)' }}>
+      <span className="tabular-nums" style={{ fontSize: 12, fontWeight: 500, color: row.fillRate < 95 ? 'var(--color-status-warning)' : 'var(--color-status-ok)' }}>
         {row.fillRate}%
       </span>
     ),
@@ -103,7 +93,7 @@ const COLUMNS: Column<WHRow>[] = [
   {
     key: 'alerts',
     header: 'Alerts',
-    width: 55,
+    width: 60,
     align: 'center',
     render: (row) => (
       row.alerts > 0
@@ -114,7 +104,7 @@ const COLUMNS: Column<WHRow>[] = [
   {
     key: 'lastSync',
     header: 'Sync',
-    width: 70,
+    width: 75,
     render: (row) => (
       <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-muted)' }}>{row.lastSync}</span>
     ),
@@ -126,6 +116,7 @@ interface WarehouseHealthTableProps {
 }
 
 export function WarehouseHealthTable({ inventory_health }: WarehouseHealthTableProps) {
+  const navigate = useNavigate()
   const [liveWarehouses, setLiveWarehouses] = useState<WarehouseResponse['warehouses']>([])
 
   useEffect(() => {
@@ -134,7 +125,7 @@ export function WarehouseHealthTable({ inventory_health }: WarehouseHealthTableP
         const res = await api.get<WarehouseResponse>('/warehouses/')
         setLiveWarehouses(res.data?.warehouses || [])
       } catch (err) {
-        console.error("Failed to fetch warehouses", err)
+        console.error('Failed to fetch warehouses', err)
       }
     }
     fetchWH()
@@ -151,8 +142,8 @@ export function WarehouseHealthTable({ inventory_health }: WarehouseHealthTableP
       status: w.status,
       utilization: w.current_utilization,
       onHand: health?.on_hand || 0,
-      alerts: 0, // Could be fetched if needed
-      orders24h: 0, // Could be fetched if needed
+      alerts: 0,
+      orders24h: 0,
       fillRate: 98.0,
       lastSync: 'just now',
     }
@@ -161,10 +152,15 @@ export function WarehouseHealthTable({ inventory_health }: WarehouseHealthTableP
   return (
     <Panel
       title="Warehouse Health Summary"
-      subtitle="Live Database Status"
+      subtitle="Live database status"
       noPad
       actions={
-        <button className="btn btn-ghost" style={{ fontSize: 11, padding: '2px 6px' }}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ fontSize: 11, padding: '2px 8px', minHeight: 26 }}
+          onClick={() => navigate('/digital-twin')}
+        >
           Drill down →
         </button>
       }

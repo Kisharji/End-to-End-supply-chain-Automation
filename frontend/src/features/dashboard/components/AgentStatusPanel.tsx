@@ -1,13 +1,30 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Panel, StatusDot, SeverityBadge } from '@/components/common/Panel'
 import { Zap, Play } from 'lucide-react'
 import api from '@/lib/api'
 
 export function AgentStatusPanel() {
+  const navigate = useNavigate()
   const [agents, setAgents] = useState<any[]>([])
   const [recs, setRecs] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [running, setRunning] = useState(false)
+
+  const fetchData = async () => {
+    try {
+      const [agentRes, recRes] = await Promise.all([
+        api.get('/agents/status'),
+        api.get('/agents/recommendations?limit=3'),
+      ])
+      setAgents(agentRes.data.agents || [])
+      setRecs(recRes.data.recommendations || [])
+    } catch (err) {
+      console.error('Failed to load agent statuses', err)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   const handleRunAgents = async () => {
     setRunning(true)
@@ -15,30 +32,14 @@ export function AgentStatusPanel() {
       await api.post('/agents/run')
       await fetchData()
     } catch (err) {
-      console.error("Failed to run agents", err)
+      console.error('Failed to run agents', err)
     } finally {
       setRunning(false)
     }
   }
 
-  const fetchData = async () => {
-    try {
-      const [agentRes, recRes] = await Promise.all([
-        api.get('/agents/status'),
-        api.get('/agents/recommendations?limit=3')
-      ])
-      setAgents(agentRes.data.agents)
-      setRecs(recRes.data.recommendations)
-    } catch (err) {
-      console.error("Failed to load agent statuses", err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
     fetchData()
-    // Poll every 5s to show live activity feeds
     const interval = setInterval(fetchData, 5000)
     return () => clearInterval(interval)
   }, [])
@@ -46,7 +47,7 @@ export function AgentStatusPanel() {
   if (loading && agents.length === 0) {
     return (
       <Panel title="AI Agent Health" subtitle="Syncing statuses...">
-        <div style={{ fontSize: 11, color: 'var(--color-text-muted)', padding: '10px 0' }}>
+        <div style={{ fontSize: 12, color: 'var(--color-text-muted)', padding: '12px 0' }}>
           Loading agent states…
         </div>
       </Panel>
@@ -56,48 +57,49 @@ export function AgentStatusPanel() {
   const active = agents.filter((a) => a.status === 'ok').length
   const warnings = agents.filter((a) => a.status === 'warning').length
 
-  const panelAction = (
-    <button 
-      onClick={handleRunAgents} 
-      disabled={running}
-      style={{ 
-        display: 'flex', alignItems: 'center', gap: 4, 
-        padding: '2px 6px', fontSize: 10, background: 'var(--color-bg-tertiary)', 
-        border: '1px solid var(--color-border-subtle)', borderRadius: 4, color: 'var(--color-text-primary)',
-        cursor: running ? 'not-allowed' : 'pointer', opacity: running ? 0.7 : 1 
-      }}
-    >
-      <Play size={10} />
-      {running ? 'Running...' : 'Run Analysis'}
-    </button>
-  )
-
   return (
     <Panel
       title="AI Agent Health Monitor"
       subtitle={`${active} online · ${warnings} attention`}
-      actions={panelAction}
+      actions={
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={handleRunAgents}
+            disabled={running}
+            className="btn btn-default"
+            style={{ fontSize: 11, padding: '3px 8px', minHeight: 26 }}
+          >
+            <Play size={11} aria-hidden="true" />
+            {running ? 'Running…' : 'Run Analysis'}
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/ai-agents')}
+            className="btn btn-ghost"
+            style={{ fontSize: 11, padding: '3px 8px', minHeight: 26 }}
+          >
+            Console →
+          </button>
+        </div>
+      }
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      <div className="flex flex-col">
         {agents.map((agent) => (
           <div
             key={agent.name}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '10px 1fr 40px',
-              alignItems: 'center',
-              gap: 8,
-              padding: '5px 0',
-              borderBottom: '1px solid var(--color-border-subtle)',
-            }}
+            className="flex items-center justify-between gap-2 py-2"
+            style={{ borderBottom: '1px solid var(--color-border-subtle)' }}
           >
-            <StatusDot status={agent.status} pulse={agent.status === 'ok'} />
-            <div>
-              <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--color-text-primary)' }}>
-                {agent.label || agent.name}
-              </div>
-              <div style={{ fontSize: 10, color: 'var(--color-text-muted)', marginTop: 1 }}>
-                {agent.last_run}
+            <div className="flex items-center gap-2.5 min-w-0">
+              <StatusDot status={agent.status} pulse={agent.status === 'ok'} />
+              <div className="min-w-0">
+                <div className="truncate" style={{ fontSize: 12, fontFamily: 'var(--font-mono)', color: 'var(--color-text-primary)' }}>
+                  {agent.label || agent.name}
+                </div>
+                <div style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>
+                  {agent.last_run}
+                </div>
               </div>
             </div>
             {agent.status !== 'ok' && (
@@ -108,17 +110,21 @@ export function AgentStatusPanel() {
       </div>
 
       {recs.length > 0 && (
-        <div style={{ marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--color-border-subtle)' }}>
-          <div style={{ fontSize: 10, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Zap size={10} color="var(--color-accent-blue)" /> Recent Actions
+        <div className="mt-3 pt-3" style={{ borderTop: '1px solid var(--color-border-subtle)' }}>
+          <div className="flex items-center gap-1.5 mb-2" style={{ fontSize: 10, fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <Zap size={11} aria-hidden="true" style={{ color: 'var(--color-accent-blue)' }} /> Recent Actions
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {recs.map(rec => (
-              <div key={rec.id} style={{ padding: '6px 8px', background: 'var(--color-bg-secondary)', borderRadius: 4, border: '1px solid var(--color-border-subtle)' }}>
-                <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--color-text-primary)', display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{rec.title}</span>
+          <div className="flex flex-col gap-1.5">
+            {recs.map((rec) => (
+              <div
+                key={rec.id}
+                className="rounded px-2.5 py-2"
+                style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border-subtle)' }}
+              >
+                <div className="truncate" style={{ fontSize: 12, fontWeight: 500, color: 'var(--color-text-primary)' }}>
+                  {rec.title}
                 </div>
-                <div style={{ fontSize: 10, color: 'var(--color-text-muted)', marginTop: 2, display: 'flex', justifyContent: 'space-between' }}>
+                <div className="flex items-center justify-between gap-2 mt-1" style={{ fontSize: 10, color: 'var(--color-text-muted)' }}>
                   <span style={{ textTransform: 'uppercase' }}>{rec.type.replace('_', ' ')}</span>
                   <SeverityBadge label={rec.status} severity={rec.status === 'pending' ? 'warning' : rec.status === 'approved' ? 'ok' : 'neutral'} />
                 </div>

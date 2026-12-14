@@ -1,9 +1,21 @@
 import { useState, useRef, useEffect } from 'react'
 import { Panel } from '@/components/common/Panel'
-import { Send, Bot, User, BookOpen } from 'lucide-react'
+import { Send, Bot, User, BookOpen, FileText } from 'lucide-react'
 import api from '@/lib/api'
 
-interface Message { id: number; role: 'user' | 'assistant'; text: string; ts: string }
+interface RAGSource {
+  filename: string
+  doc_title: string
+  relevance_score: number
+}
+
+interface Message {
+  id: number
+  role: 'user' | 'assistant'
+  text: string
+  ts: string
+  sources?: RAGSource[]
+}
 
 const KNOWLEDGE_BASE = [
   'Mumbai FC SOP v2.3 — Inbound Process',
@@ -15,158 +27,211 @@ const KNOWLEDGE_BASE = [
   'Cold Chain Protocol — Grocery Category',
 ]
 
-const CANNED_DEFAULT = "I'm the ShopSphere RAG Assistant. I can answer questions about your operations, SOPs, supplier policies, and fulfillment playbooks. What would you like to know?"
+const SUGGESTED_QUERIES = [
+  'What is the restock SOP for Mumbai FC?',
+  'How to handle supplier delay escalation?',
+  'RFID reader shows weak signal — what to do?',
+  'Festive season pre-positioning guide?',
+]
+
+const CANNED_DEFAULT =
+  "I'm the ShopSphere RAG Assistant. Ask about operational SOPs, supplier escalation policies, RFID calibration, or fulfillment playbooks."
 
 let _mid = 1
 
 export default function RAGPage() {
   const [messages, setMessages] = useState<Message[]>([
-    { id: _mid++, role: 'assistant', text: CANNED_DEFAULT, ts: new Date().toLocaleTimeString() }
+    { id: _mid++, role: 'assistant', text: CANNED_DEFAULT, ts: new Date().toLocaleTimeString() },
   ])
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
 
   const send = async () => {
-    if (!input.trim()) return
-    const userMsg: Message = { id: _mid++, role: 'user', text: input.trim(), ts: new Date().toLocaleTimeString() }
-    setMessages(prev => [...prev, userMsg])
+    if (!input.trim() || typing) return
     const queryText = input.trim()
+    const userMsg: Message = { id: _mid++, role: 'user', text: queryText, ts: new Date().toLocaleTimeString() }
+    setMessages((prev) => [...prev, userMsg])
     setInput('')
     setTyping(true)
+
     try {
       const response = await api.post('/rag/query', { query: queryText })
       const reply: Message = {
         id: _mid++,
         role: 'assistant',
         text: response.data.answer,
-        ts: new Date().toLocaleTimeString()
+        sources: response.data.sources || [],
+        ts: new Date().toLocaleTimeString(),
       }
-      setMessages(prev => [...prev, reply])
+      setMessages((prev) => [...prev, reply])
     } catch (err) {
       console.error(err)
-      const errReply: Message = {
-        id: _mid++,
-        role: 'assistant',
-        text: "Error: Failed to fetch answer from RAG server. Please verify your backend is running and your LLM API key is correctly configured.",
-        ts: new Date().toLocaleTimeString()
-      }
-      setMessages(prev => [...prev, errReply])
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: _mid++,
+          role: 'assistant',
+          text: 'Error: Unable to reach the RAG endpoint. Confirm the backend server is running and an LLM API key is configured.',
+          ts: new Date().toLocaleTimeString(),
+        },
+      ])
     } finally {
       setTyping(false)
     }
   }
 
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 960, margin: '0 auto' }}>
+    <div className="flex flex-col gap-4 max-w-6xl mx-auto">
       <div>
-        <h1 style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)' }}>RAG Assistant</h1>
-        <p style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 2 }}>
-          AI assistant grounded in ShopSphere SOPs, policies, and operational playbooks
+        <h1 style={{ fontSize: 18, fontWeight: 600, color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}>
+          RAG Assistant
+        </h1>
+        <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2 }}>
+          Operational Q&amp;A grounded in ShopSphere SOPs, policies, and fulfillment playbooks
         </p>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 8, alignItems: 'start' }}>
-        {/* Chat */}
-        <div className="panel" style={{ display: 'flex', flexDirection: 'column', height: 560 }}>
-          {/* Messages */}
-          <div style={{ flex: 1, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {messages.map(m => (
-              <div key={m.id} style={{ display: 'flex', gap: 8, flexDirection: m.role === 'user' ? 'row-reverse' : 'row' }}>
-                <div style={{
-                  width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
-                  background: m.role === 'user' ? 'var(--color-bg-active)' : 'rgba(56,139,253,0.15)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  {m.role === 'user' ? <User size={13} style={{ color: 'var(--color-text-secondary)' }} /> : <Bot size={13} style={{ color: 'var(--color-accent-blue)' }} />}
-                </div>
-                <div style={{ maxWidth: '78%' }}>
-                  <div style={{
-                    padding: '8px 11px', borderRadius: 4, fontSize: 12, lineHeight: 1.6,
-                    background: m.role === 'user' ? 'var(--color-bg-active)' : 'var(--color-bg-secondary)',
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 items-start">
+        {/* Chat panel */}
+        <div className="panel lg:col-span-3 flex flex-col" style={{ height: 560 }}>
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+            {messages.map((m) => (
+              <div key={m.id} className={`flex gap-2.5 ${m.role === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
+                <div
+                  className="w-7 h-7 rounded-md shrink-0 flex items-center justify-center"
+                  style={{
+                    background: m.role === 'user' ? 'var(--color-bg-tertiary)' : 'var(--color-bg-active)',
                     border: '1px solid var(--color-border-subtle)',
-                    color: 'var(--color-text-primary)',
-                    whiteSpace: 'pre-wrap',
-                  }}>
+                  }}
+                >
+                  {m.role === 'user'
+                    ? <User size={14} aria-hidden="true" style={{ color: 'var(--color-text-secondary)' }} />
+                    : <Bot size={14} aria-hidden="true" style={{ color: 'var(--color-accent-blue)' }} />}
+                </div>
+
+                <div className="max-w-[82%] min-w-0">
+                  <div
+                    className="rounded-md px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap"
+                    style={{
+                      background: m.role === 'user' ? 'var(--color-bg-active)' : 'var(--color-bg-secondary)',
+                      border: '1px solid var(--color-border-subtle)',
+                      color: 'var(--color-text-primary)',
+                    }}
+                  >
                     {m.text}
                   </div>
-                  <div style={{ fontSize: 10, color: 'var(--color-text-disabled)', marginTop: 2, textAlign: m.role === 'user' ? 'right' : 'left' }}>
+
+                  {m.sources && m.sources.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {m.sources.map((src) => (
+                        <span key={src.filename} className="badge badge-info" style={{ fontSize: 10 }}>
+                          <FileText size={10} aria-hidden="true" />
+                          {src.filename} ({Math.round(src.relevance_score * 100)}%)
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div
+                    className={`mt-1 text-[10px] ${m.role === 'user' ? 'text-right' : 'text-left'}`}
+                    style={{ color: 'var(--color-text-disabled)' }}
+                  >
                     {m.ts}
                   </div>
                 </div>
               </div>
             ))}
+
             {typing && (
-              <div style={{ display: 'flex', gap: 8 }}>
-                <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'rgba(56,139,253,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Bot size={13} style={{ color: 'var(--color-accent-blue)' }} />
+              <div className="flex gap-2.5 items-center">
+                <div
+                  className="w-7 h-7 rounded-md shrink-0 flex items-center justify-center"
+                  style={{ background: 'var(--color-bg-active)', border: '1px solid var(--color-border-subtle)' }}
+                >
+                  <Bot size={14} aria-hidden="true" style={{ color: 'var(--color-accent-blue)' }} />
                 </div>
-                <div style={{ padding: '8px 12px', background: 'var(--color-bg-secondary)', borderRadius: 4, border: '1px solid var(--color-border-subtle)', display: 'flex', gap: 3, alignItems: 'center' }}>
-                  {[0, 1, 2].map(i => (
-                    <div key={i} style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--color-text-muted)', animation: `bounce 1.2s ${i * 0.2}s ease-in-out infinite` }} />
-                  ))}
+                <div
+                  className="rounded-md px-3 py-2 text-xs"
+                  style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border-subtle)', color: 'var(--color-text-muted)' }}
+                >
+                  Searching SOP index and synthesizing answer…
                 </div>
               </div>
             )}
             <div ref={bottomRef} />
           </div>
-          <div style={{ borderTop: '1px solid var(--color-border-default)', padding: 10, display: 'flex', gap: 6 }}>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              send()
+            }}
+            className="flex items-center gap-2 p-3"
+            style={{ borderTop: '1px solid var(--color-border-subtle)' }}
+          >
+            <label htmlFor="rag-query-input" className="sr-only">Ask SOP question</label>
             <input
+              id="rag-query-input"
               value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && !e.shiftKey && send()}
+              onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about SOPs, policies, supplier escalation, RFID troubleshooting…"
-              style={{
-                flex: 1, padding: '7px 10px', borderRadius: 4,
-                background: 'var(--color-bg-canvas)', border: '1px solid var(--color-border-default)',
-                color: 'var(--color-text-primary)', fontSize: 12, outline: 'none',
-              }}
-              onFocus={e => { e.currentTarget.style.borderColor = 'var(--color-accent-blue)' }}
-              onBlur={e => { e.currentTarget.style.borderColor = 'var(--color-border-default)' }}
+              className="control-input flex-1"
             />
-            <button className="btn btn-primary" onClick={send} disabled={!input.trim() || typing}>
-              <Send size={13} />
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={!input.trim() || typing}
+              aria-label="Send query"
+            >
+              <Send size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">Send</span>
             </button>
-          </div>
+          </form>
         </div>
 
-        {/* Sidebar: knowledge base */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Panel title="Knowledge Base" subtitle={`${KNOWLEDGE_BASE.length} documents`}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-              {KNOWLEDGE_BASE.map(doc => (
-                <div key={doc} style={{ display: 'flex', alignItems: 'flex-start', gap: 6, padding: '5px 0', borderBottom: '1px solid var(--color-border-subtle)', fontSize: 11 }}>
-                  <BookOpen size={11} style={{ color: 'var(--color-text-muted)', flexShrink: 0, marginTop: 1 }} />
+        {/* Knowledge base sidebar */}
+        <div className="flex flex-col gap-4">
+          <Panel title="Knowledge Base" subtitle={`${KNOWLEDGE_BASE.length} core documents`}>
+            <div className="flex flex-col">
+              {KNOWLEDGE_BASE.map((doc) => (
+                <div
+                  key={doc}
+                  className="flex items-start gap-2 py-2 last:border-b-0"
+                  style={{ borderBottom: '1px solid var(--color-border-subtle)', fontSize: 12 }}
+                >
+                  <BookOpen size={13} aria-hidden="true" className="shrink-0 mt-0.5" style={{ color: 'var(--color-text-muted)' }} />
                   <span style={{ color: 'var(--color-text-secondary)', lineHeight: 1.4 }}>{doc}</span>
                 </div>
               ))}
             </div>
           </Panel>
-          <Panel title="Try asking">
-            {[
-              'What is the restock SOP for Mumbai FC?',
-              'How to handle supplier delay escalation?',
-              'RFID reader shows weak signal — what to do?',
-              'Festive season pre-positioning guide?',
-            ].map(q => (
-              <button key={q} onClick={() => { setInput(q) }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '5px 0', fontSize: 11, color: 'var(--color-accent-blue)', background: 'none', border: 'none', cursor: 'pointer', borderBottom: '1px solid var(--color-border-subtle)', lineHeight: 1.4 }}
-                onMouseEnter={e => { e.currentTarget.style.color = '#79c0ff' }}
-                onMouseLeave={e => { e.currentTarget.style.color = 'var(--color-accent-blue)' }}
-              >
-                → {q}
-              </button>
-            ))}
+
+          <Panel title="Suggested Prompts">
+            <div className="flex flex-col">
+              {SUGGESTED_QUERIES.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => setInput(q)}
+                  className="text-left py-2 text-xs transition-colors hover:underline last:border-b-0"
+                  style={{
+                    color: 'var(--color-accent-blue)',
+                    borderBottom: '1px solid var(--color-border-subtle)',
+                    lineHeight: 1.45,
+                  }}
+                >
+                  → {q}
+                </button>
+              ))}
+            </div>
           </Panel>
         </div>
       </div>
-
-      <style>{`
-        @keyframes bounce { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
-      `}</style>
     </div>
   )
 }

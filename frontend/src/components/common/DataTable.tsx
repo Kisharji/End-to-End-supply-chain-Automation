@@ -45,10 +45,10 @@ export function DataTable<T>({
               <td
                 colSpan={columns.length}
                 style={{
-                  padding: '32px',
+                  padding: '28px 16px',
                   textAlign: 'center',
                   color: 'var(--color-text-muted)',
-                  fontSize: 13,
+                  fontSize: 12,
                   fontWeight: 500,
                 }}
               >
@@ -59,9 +59,16 @@ export function DataTable<T>({
             rows.map((row) => (
               <tr
                 key={String(row[keyField])}
-                onClick={() => onRowClick?.(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                onKeyDown={onRowClick ? (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onRowClick(row)
+                  }
+                } : undefined}
+                tabIndex={onRowClick ? 0 : undefined}
+                role={onRowClick ? 'button' : undefined}
                 style={onRowClick ? { cursor: 'pointer' } : undefined}
-                className={onRowClick ? 'hover:bg-[var(--color-bg-hover)] transition-colors' : ''}
               >
                 {columns.map((col) => (
                   <td
@@ -71,7 +78,7 @@ export function DataTable<T>({
                       width: col.width,
                     }}
                   >
-                    {col.render ? col.render(row) : String((row as any)[col.key] ?? '—')}
+                    {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '—')}
                   </td>
                 ))}
               </tr>

@@ -22,36 +22,27 @@ export default function LoginPage() {
       formData.append('username', email.trim())
       formData.append('password', password)
 
-      // 1. Authenticate with backend and receive JWT token
       const response = await api.post('/auth/login', formData, {
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       })
       const tokens = response.data
 
-      // 2. Initialize global store with tokens so Axios request interceptor picks them up
-      login(tokens, { 
-        id: 'usr-temp', 
-        email, 
-        username: 'admin', 
-        full_name: 'Admin User', 
-        role: 'admin', 
-        is_active: true, 
-        created_at: new Date().toISOString() 
+      login(tokens, {
+        id: 'usr-temp',
+        email,
+        username: 'admin',
+        full_name: 'Admin User',
+        role: 'admin',
+        is_active: true,
+        created_at: new Date().toISOString(),
       })
 
-      // 3. Fetch the actual database user profile details
       const profileResponse = await api.get('/auth/me')
-      const user = profileResponse.data
-
-      // 4. Update the store with the real authenticated user details
-      useAuthStore.getState().setUser(user)
-      
-      // 5. Redirect to dashboard
+      useAuthStore.getState().setUser(profileResponse.data)
       navigate('/dashboard')
-    } catch (err: any) {
-      console.error("Authentication failed", err)
-      setError('Authentication failed. Check your credentials.')
-      // Clean up local storage if profile call failed
+    } catch (err) {
+      console.error('Authentication failed', err)
+      setError('Authentication failed. Verify your email and password and try again.')
       localStorage.removeItem('accessToken')
       localStorage.removeItem('refreshToken')
     } finally {
@@ -59,145 +50,122 @@ export default function LoginPage() {
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: '100%',
-    padding: '7px 10px',
-    borderRadius: 4,
-    background: 'var(--color-bg-canvas)',
-    border: '1px solid var(--color-border-default)',
-    color: 'var(--color-text-primary)',
-    fontSize: 13,
-    outline: 'none',
-    transition: 'border-color 0.15s',
-  }
-
-  const labelStyle: React.CSSProperties = {
-    display: 'block',
-    fontSize: 12,
-    fontWeight: 500,
-    color: 'var(--color-text-secondary)',
-    marginBottom: 4,
-  }
-
   return (
-    <div
-      className="flex items-center justify-center"
-      style={{ minHeight: '100vh', background: 'var(--color-bg-canvas)' }}
+    <main
+      className="min-h-dvh flex items-center justify-center p-4"
+      style={{ background: 'var(--color-bg-canvas)', color: 'var(--color-text-primary)' }}
     >
-      <div style={{ width: 360 }}>
-        {/* Logo */}
-        <div className="flex items-center gap-3 mb-8">
+      <div className="w-full max-w-[380px]">
+        <div className="flex items-center gap-3 mb-6">
           <div
-            className="flex items-center justify-center rounded"
-            style={{ width: 32, height: 32, background: 'var(--color-accent-blue)' }}
+            className="flex items-center justify-center rounded-md shrink-0"
+            style={{ width: 36, height: 36, background: 'var(--color-accent-primary)' }}
           >
-            <Activity size={16} color="#fff" strokeWidth={2.5} />
+            <Activity size={18} color="#ffffff" strokeWidth={2.25} aria-hidden="true" />
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--color-text-primary)' }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}>
               ShopSphere Control Tower
             </div>
-            <div style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
+            <div style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>
               Enterprise Fulfillment Operations
             </div>
           </div>
         </div>
 
-        {/* Card */}
-        <div
-          className="panel"
-          style={{ padding: 24 }}
-        >
-          <h1 style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 20 }}>
+        <section className="panel" style={{ padding: 24 }}>
+          <h1 style={{ fontSize: 16, fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: 18 }}>
             Sign in to your account
           </h1>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div>
-              <label style={labelStyle}>Email</label>
+              <label
+                htmlFor="login-email"
+                className="block mb-1.5"
+                style={{ fontSize: 12, fontWeight: 500, color: 'var(--color-text-secondary)' }}
+              >
+                Email address
+              </label>
               <input
+                id="login-email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                style={inputStyle}
-                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--color-accent-blue)' }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--color-border-default)' }}
+                className="control-input"
                 required
               />
             </div>
 
             <div>
-              <label style={labelStyle}>Password</label>
-              <div style={{ position: 'relative' }}>
+              <label
+                htmlFor="login-password"
+                className="block mb-1.5"
+                style={{ fontSize: 12, fontWeight: 500, color: 'var(--color-text-secondary)' }}
+              >
+                Password
+              </label>
+              <div className="relative">
                 <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ ...inputStyle, paddingRight: 34 }}
-                  onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--color-accent-blue)' }}
-                  onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--color-border-default)' }}
+                  className="control-input"
+                  style={{ paddingRight: 38 }}
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  style={{
-                    position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)',
-                    background: 'none', border: 'none', cursor: 'pointer', color: 'var(--color-text-muted)', padding: 0,
-                  }}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-[var(--color-bg-hover)]"
+                  style={{ color: 'var(--color-text-muted)' }}
                 >
-                  {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  {showPassword ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
                 </button>
               </div>
             </div>
 
             {error && (
               <div
-                className="flex items-center gap-2"
+                role="alert"
+                className="flex items-start gap-2 rounded-md px-3 py-2 text-xs"
                 style={{
-                  padding: '8px 10px',
-                  borderRadius: 4,
-                  background: 'rgba(218,54,51,0.1)',
-                  border: '1px solid rgba(218,54,51,0.3)',
-                  fontSize: 12,
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
                   color: 'var(--color-status-error)',
                 }}
               >
-                <AlertCircle size={13} />
-                {error}
+                <AlertCircle size={14} aria-hidden="true" className="shrink-0 mt-0.5" />
+                <span>{error}</span>
               </div>
             )}
 
             <button
               type="submit"
               disabled={isLoading}
-              className="btn btn-primary"
-              style={{ width: '100%', justifyContent: 'center', padding: '8px 0', fontSize: 13, marginTop: 2, opacity: isLoading ? 0.7 : 1 }}
+              className="btn btn-primary w-full mt-1"
+              style={{ minHeight: 38 }}
             >
-              {isLoading ? (
-                <div style={{ width: 14, height: 14, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
-              ) : 'Sign In'}
+              {isLoading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
-        </div>
+        </section>
 
-        {/* Demo note */}
         <div
+          className="mt-4 rounded-md px-3 py-2.5 text-xs"
           style={{
-            marginTop: 16,
-            padding: '8px 12px',
-            borderRadius: 4,
-            background: 'rgba(56,139,253,0.08)',
-            border: '1px solid rgba(56,139,253,0.2)',
-            fontSize: 11,
+            background: 'var(--color-bg-primary)',
+            border: '1px solid var(--color-border-subtle)',
             color: 'var(--color-text-muted)',
           }}
         >
-          Demo mode — credentials pre-filled. Use as-is to enter.
+          Demo mode — default operator credentials are pre-filled.
         </div>
       </div>
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-    </div>
+    </main>
   )
 }

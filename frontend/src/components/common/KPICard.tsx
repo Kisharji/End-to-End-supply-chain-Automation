@@ -1,5 +1,3 @@
-import { useEffect, useState, useRef } from 'react'
-import { motion } from 'framer-motion'
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -11,7 +9,6 @@ interface KPICardProps {
   changeType?: 'increase' | 'decrease' | 'neutral'
   icon: LucideIcon
   color: string
-  delay?: number
 }
 
 function formatValue(value: number, format: string): string {
@@ -26,61 +23,35 @@ function formatValue(value: number, format: string): string {
   return value.toLocaleString('en-IN')
 }
 
-export function KPICard({ label, value, format, change = 0, changeType = 'neutral', icon: Icon, color, delay = 0 }: KPICardProps) {
-  const [displayValue, setDisplayValue] = useState(0)
-  const animationRef = useRef<number>(0)
-
-  useEffect(() => {
-    const duration = 300
-    const startTime = performance.now()
-    const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTime
-      const progress = Math.min(elapsed / duration, 1)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setDisplayValue(Math.round(value * eased * 100) / 100)
-      if (progress < 1) animationRef.current = requestAnimationFrame(animate)
-    }
-    const timeout = setTimeout(() => {
-      animationRef.current = requestAnimationFrame(animate)
-    }, delay)
-    return () => { clearTimeout(timeout); cancelAnimationFrame(animationRef.current!) }
-  }, [value, delay])
-
+export function KPICard({ label, value, format, change = 0, changeType = 'neutral', icon: Icon, color }: KPICardProps) {
   const ChangeIcon = changeType === 'increase' ? TrendingUp : changeType === 'decrease' ? TrendingDown : Minus
-  const changeColor = changeType === 'increase' ? 'text-emerald-400' : changeType === 'decrease' ? 'text-red-400' : 'text-gray-500'
+  const changeColor = changeType === 'increase'
+    ? 'var(--color-status-ok)'
+    : changeType === 'decrease'
+      ? 'var(--color-status-error)'
+      : 'var(--color-text-muted)'
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: delay / 1000, duration: 0.5 }}
-      className="glass-card p-5 relative overflow-hidden group"
-    >
-      {/* Accent glow */}
-      <div
-        className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-10 blur-3xl transition-opacity group-hover:opacity-20"
-        style={{ background: color }}
-      />
-
-      <div className="flex items-start justify-between relative z-10">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-gray-500 mb-2">{label}</p>
-          <p className="text-2xl font-bold text-white">{formatValue(displayValue, format)}</p>
+    <div className="stat-tile">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="stat-label truncate">{label}</p>
+          <p className="stat-value mt-1.5">{formatValue(value, format)}</p>
           {change !== 0 && (
-            <div className={`flex items-center gap-1 mt-2 ${changeColor}`}>
-              <ChangeIcon size={12} />
-              <span className="text-xs font-medium">{Math.abs(change)}%</span>
-              <span className="text-xs text-gray-500">vs last period</span>
+            <div className="flex items-center gap-1 mt-2" style={{ color: changeColor }}>
+              <ChangeIcon size={12} aria-hidden="true" />
+              <span className="text-xs font-medium tabular-nums">{Math.abs(change)}%</span>
+              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>vs last period</span>
             </div>
           )}
         </div>
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center"
-          style={{ background: `${color}20` }}
+          className="w-9 h-9 rounded-md flex items-center justify-center shrink-0"
+          style={{ background: 'var(--color-bg-secondary)', border: '1px solid var(--color-border-subtle)' }}
         >
-          <Icon size={18} style={{ color }} />
+          <Icon size={16} aria-hidden="true" style={{ color }} />
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

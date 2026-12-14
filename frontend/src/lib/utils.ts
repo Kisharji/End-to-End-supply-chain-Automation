@@ -46,7 +46,10 @@ export function getInitials(name: string): string {
   return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
 }
 
-/** Format time ago */
+/** Format time ago (passes through already-relative strings safely) */
 export function timeAgo(dateStr: string): string {
-  return formatDistanceToNow(new Date(dateStr), { addSuffix: true })
+  if (!dateStr) return '—'
+  const parsed = new Date(dateStr)
+  if (Number.isNaN(parsed.getTime())) return dateStr
+  return formatDistanceToNow(parsed, { addSuffix: true })
 }

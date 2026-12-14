@@ -33,4 +33,3 @@ api_router.include_router(agents.router,      prefix="/agents",      tags=["AI A
 api_router.include_router(analytics.router,   prefix="/analytics",   tags=["Analytics"])
 api_router.include_router(optimization.router,prefix="/optimization",tags=["Optimization"])
 api_router.include_router(rag.router,         prefix="/rag",         tags=["RAG Assistant"])
-

@@ -85,11 +85,11 @@ describe('DashboardPage', () => {
     render(<DashboardPage />)
     const user = userEvent.setup()
 
-    const button = await screen.findByRole('button', { name: /Auto-Update ON/i })
+    const button = await screen.findByRole('button', { name: /Live · 5s/i })
     await user.click(button)
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /Auto-Update OFF/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /Paused/i })).toBeInTheDocument()
     })
   })
 })

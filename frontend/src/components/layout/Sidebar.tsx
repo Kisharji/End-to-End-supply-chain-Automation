@@ -2,9 +2,8 @@ import { NavLink, useLocation } from 'react-router'
 import {
   LayoutDashboard, Package, Network, Radio, Brain, Zap,
   MessageSquare, FlaskConical, BarChart3, Settings,
-  Activity, Shield,
+  Activity, Shield, X,
 } from 'lucide-react'
-import { cn } from '@/lib/utils'
 
 interface NavItem {
   label: string
@@ -18,7 +17,7 @@ interface NavSection {
   items: NavItem[]
 }
 
-const NAV: NavSection[] = [
+export const NAV_SECTIONS: NavSection[] = [
   {
     title: 'Overview',
     items: [
@@ -56,111 +55,111 @@ const NAV: NavSection[] = [
   },
 ]
 
-export function Sidebar() {
+interface SidebarProps {
+  mobileOpen?: boolean
+  onClose?: () => void
+}
+
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation()
+  const isSettingsActive = location.pathname === '/settings'
 
   return (
-    <aside
-      className="fixed left-0 top-0 bottom-0 z-40 flex flex-col"
-      style={{
-        width: 280, /* Increased width */
-        background: 'var(--color-bg-canvas)',
-        borderRight: '1px solid var(--color-border-default)',
-      }}
-    >
-      {/* Logo / Wordmark */}
+    <div className="flex flex-col h-full">
+      {/* Brand header */}
       <div
-        className="flex items-center gap-4 px-6"
+        className="flex items-center justify-between gap-3 px-4"
         style={{
-          height: 72, /* Increased height */
+          height: 56,
           borderBottom: '1px solid var(--color-border-subtle)',
           flexShrink: 0,
         }}
       >
-        <div
-          className="flex items-center justify-center shadow-md"
-          style={{ 
-            width: 32, 
-            height: 32, 
-            background: 'var(--color-accent-primary)', 
-            borderRadius: '10px' 
-          }}
-        >
-          <Activity size={20} color="#ffffff" strokeWidth={2.5} />
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className="flex items-center justify-center shrink-0"
+            style={{
+              width: 30,
+              height: 30,
+              background: 'var(--color-accent-primary)',
+              borderRadius: 6,
+            }}
+          >
+            <Activity size={16} color="#ffffff" strokeWidth={2.25} aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <div className="truncate" style={{ fontSize: 14, fontWeight: 700, color: 'var(--color-text-primary)', letterSpacing: '-0.01em' }}>
+              ShopSphere
+            </div>
+            <div className="truncate" style={{ fontSize: 11, color: 'var(--color-text-muted)', lineHeight: 1.2 }}>
+              Control Tower
+            </div>
+          </div>
         </div>
-        <div>
-          <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--color-text-primary)', letterSpacing: '-0.02em' }}>
-            ShopSphere
-          </span>
-          <span style={{ fontSize: 12, color: 'var(--color-text-muted)', display: 'block', lineHeight: 1.2, fontWeight: 500 }}>
-            Control Tower
-          </span>
-        </div>
+
+        {onNavigate && (
+          <button
+            type="button"
+            onClick={onNavigate}
+            aria-label="Close navigation menu"
+            className="lg:hidden btn-ghost rounded-md p-1.5"
+            style={{ border: '1px solid var(--color-border-subtle)' }}
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        )}
       </div>
 
-      {/* Nav */}
-      <nav className="flex-1 overflow-y-auto py-6" style={{ paddingLeft: 'var(--space-4)', paddingRight: 'var(--space-4)' }}>
-        {NAV.map((section) => (
-          <div key={section.title} style={{ marginBottom: 'var(--space-6)' }}>
+      {/* Navigation */}
+      <nav aria-label="Primary navigation" className="flex-1 overflow-y-auto px-3 py-4">
+        {NAV_SECTIONS.map((section) => (
+          <div key={section.title} className="mb-5 last:mb-0">
             <div
+              className="px-2.5 mb-1.5 uppercase"
               style={{
-                padding: '0 var(--space-4)',
-                marginBottom: 'var(--space-2)',
-                fontSize: 12,
+                fontSize: 10,
                 fontWeight: 600,
-                letterSpacing: '0.04em',
+                letterSpacing: '0.07em',
                 color: 'var(--color-text-disabled)',
               }}
             >
               {section.title}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+            <div className="flex flex-col gap-0.5">
               {section.items.map((item) => {
                 const isActive = location.pathname === item.path
                 return (
-                  <NavLink key={item.path} to={item.path}>
+                  <NavLink key={item.path} to={item.path} onClick={onNavigate}>
                     <div
-                      className="group flex items-center gap-4 rounded-lg transition-all duration-200"
+                      className="flex items-center gap-2.5 rounded-md px-2.5 py-2 transition-colors duration-150 hover:bg-[var(--color-bg-hover)]"
                       style={{
-                        padding: '10px 16px',
-                        fontSize: 15, /* Increased font size */
+                        fontSize: 13,
                         fontWeight: isActive ? 600 : 500,
                         color: isActive ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
-                        background: isActive ? 'var(--color-bg-primary)' : 'transparent',
-                        border: isActive ? '1px solid var(--color-border-default)' : '1px solid transparent',
-                        boxShadow: isActive ? '0 1px 2px rgba(0,0,0,0.2)' : 'none',
-                      }}
-                      onMouseEnter={(e) => {
-                        if (!isActive) {
-                          (e.currentTarget as HTMLElement).style.background = 'var(--color-bg-hover)';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (!isActive) {
-                          (e.currentTarget as HTMLElement).style.background = 'transparent';
-                        }
+                        background: isActive ? 'var(--color-bg-active)' : undefined,
+                        borderLeft: isActive ? '2px solid var(--color-accent-primary)' : '2px solid transparent',
                       }}
                     >
-                      <item.icon 
-                        size={20} /* Increased icon size */
-                        strokeWidth={isActive ? 2.5 : 2} 
-                        style={{ 
-                          flexShrink: 0, 
-                          color: isActive ? 'var(--color-accent-primary)' : 'var(--color-text-muted)',
-                          transition: 'color 0.2s ease'
-                        }} 
+                      <item.icon
+                        size={16}
+                        strokeWidth={isActive ? 2.25 : 1.85}
+                        aria-hidden="true"
+                        style={{
+                          flexShrink: 0,
+                          color: isActive ? 'var(--color-accent-blue)' : 'var(--color-text-muted)',
+                        }}
                       />
-                      <span className="flex-1 tracking-tight">{item.label}</span>
+                      <span className="flex-1 truncate">{item.label}</span>
                       {item.badge && (
                         <span
                           className="badge"
                           style={{
-                            background: isActive ? 'var(--color-accent-primary)' : 'var(--color-bg-tertiary)',
-                            color: '#fff',
-                            fontSize: 10,
-                            padding: '2px 8px',
-                            fontWeight: 700,
-                            letterSpacing: '0.05em'
+                            background: isActive ? 'var(--color-accent-primary)' : 'var(--color-bg-secondary)',
+                            color: isActive ? '#ffffff' : 'var(--color-status-ok)',
+                            borderColor: isActive ? 'transparent' : 'var(--color-border-default)',
+                            fontSize: 9,
+                            padding: '1px 6px',
+                            letterSpacing: '0.05em',
                           }}
                         >
                           {item.badge}
@@ -175,25 +174,68 @@ export function Sidebar() {
         ))}
       </nav>
 
-      {/* Settings link at bottom */}
-      <div style={{ borderTop: '1px solid var(--color-border-subtle)', flexShrink: 0, padding: '16px' }}>
-        <NavLink to="/settings">
+      {/* Settings footer */}
+      <div className="p-3 shrink-0" style={{ borderTop: '1px solid var(--color-border-subtle)' }}>
+        <NavLink to="/settings" onClick={onNavigate}>
           <div
-            className="flex items-center gap-4 rounded-lg transition-all duration-200"
-            style={{ 
-              padding: '10px 16px',
-              fontSize: 15, 
-              color: 'var(--color-text-secondary)', 
-              fontWeight: 500 
+            className="flex items-center gap-2.5 rounded-md px-2.5 py-2 transition-colors duration-150 hover:bg-[var(--color-bg-hover)]"
+            style={{
+              fontSize: 13,
+              fontWeight: isSettingsActive ? 600 : 500,
+              color: isSettingsActive ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+              background: isSettingsActive ? 'var(--color-bg-active)' : undefined,
+              borderLeft: isSettingsActive ? '2px solid var(--color-accent-primary)' : '2px solid transparent',
             }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.background = 'var(--color-bg-hover)' }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.background = 'transparent' }}
           >
-            <Settings size={20} strokeWidth={2} style={{ color: 'var(--color-text-muted)' }} />
-            <span className="tracking-tight">Settings</span>
+            <Settings
+              size={16}
+              strokeWidth={1.85}
+              aria-hidden="true"
+              style={{ color: isSettingsActive ? 'var(--color-accent-blue)' : 'var(--color-text-muted)' }}
+            />
+            <span>Settings</span>
           </div>
         </NavLink>
       </div>
-    </aside>
+    </div>
+  )
+}
+
+export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
+  return (
+    <>
+      {/* Desktop fixed rail */}
+      <aside
+        className="hidden lg:flex fixed left-0 top-0 bottom-0 z-30 flex-col"
+        style={{
+          width: 240,
+          background: 'var(--color-bg-primary)',
+          borderRight: '1px solid var(--color-border-subtle)',
+        }}
+      >
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile / tablet slide-over drawer */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0"
+            style={{ background: 'rgba(2, 6, 23, 0.7)' }}
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <aside
+            className="relative z-10 flex flex-col w-64 max-w-[80vw] h-full"
+            style={{
+              background: 'var(--color-bg-primary)',
+              borderRight: '1px solid var(--color-border-default)',
+            }}
+          >
+            <SidebarContent onNavigate={onClose} />
+          </aside>
+        </div>
+      )}
+    </>
   )
 }

@@ -1,15 +1,11 @@
 <div align="center">
 
-```
- ███████╗██╗  ██╗ ██████╗ ██████╗ ███████╗██████╗ ██╗  ██╗███████╗██████╗ ███████╗
- ██╔════╝██║  ██║██╔═══██╗██╔══██╗██╔════╝██╔══██╗██║  ██║██╔════╝██╔══██╗██╔════╝
- ███████╗███████║██║   ██║██████╔╝███████╗██████╔╝███████║█████╗  ██████╔╝█████╗  
- ╚════██║██╔══██║██║   ██║██╔═══╝ ╚════██║██╔═══╝ ██╔══██║██╔══╝  ██╔══██╗██╔══╝  
- ███████║██║  ██║╚██████╔╝██║     ███████║██║     ██║  ██║███████╗██║  ██║███████╗
- ╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚══════╝╚═╝     ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝
-```
+# ShopSphere Control Tower
 
-### 🏭 ShopSphere Control Tower — AI-Powered Supply Chain & Fulfillment Digital Twin
+### AI-Powered Supply Chain Digital Twin
+
+**Live telemetry · RFID / IoT · AI agents · RAG operations · Scenario simulation**
+
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
@@ -129,8 +125,8 @@ powershell -ExecutionPolicy Bypass -File Start.ps1
 
 #### 1️⃣ Clone the Repository
 ```bash
-git clone https://github.com/your-username/shopsphere-control-tower.git
-cd shopsphere-control-tower
+git clone https://github.com/Kisharji/End-to-End-supply-chain-Automation.git
+cd End-to-End-supply-chain-Automation
 ```
 
 #### 2️⃣ Backend Setup

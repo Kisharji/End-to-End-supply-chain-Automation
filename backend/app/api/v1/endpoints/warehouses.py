@@ -71,24 +71,24 @@ async def get_network_topology(
 
     # Map positions
     wh_positions = {
-        "Mumbai": {"x": 80, "y": 200},
-        "Delhi": {"x": 80, "y": 50},
-        "Bangalore": {"x": 80, "y": 360},
-        "Hyderabad": {"x": 80, "y": 490},
-        "Chennai": {"x": 80, "y": 610}
+        "Mumbai": {"x": 140, "y": 180},
+        "Delhi": {"x": 140, "y": 420},
+        "Bangalore": {"x": 140, "y": 660},
+        "Hyderabad": {"x": 140, "y": 900},
+        "Chennai": {"x": 140, "y": 1140}
     }
     hub_positions = {
-        "Pune": {"x": 400, "y": 100},
-        "Lucknow": {"x": 400, "y": 230},
-        "Kochi": {"x": 400, "y": 360},
-        "Jaipur": {"x": 400, "y": 470},
-        "Kolkata": {"x": 400, "y": 580}
+        "Pune": {"x": 620, "y": 120},
+        "Lucknow": {"x": 620, "y": 300},
+        "Kochi": {"x": 620, "y": 480},
+        "Jaipur": {"x": 620, "y": 660},
+        "Kolkata": {"x": 620, "y": 840}
     }
 
     # Add Warehouse Nodes
     wh_map = {}
     for idx, w in enumerate(warehouses):
-        pos = wh_positions.get(w.city, {"x": 80, "y": 50 + (idx * 130)})
+        pos = wh_positions.get(w.city, {"x": 140, "y": 180 + (idx * 240)})
         wh_map[w.id] = f"wh-{w.id}"
         nodes.append({
             "id": f"wh-{w.id}",
@@ -108,7 +108,7 @@ async def get_network_topology(
     # Add Delivery Hub Nodes
     hub_map = {}
     for idx, h in enumerate(hubs):
-        pos = hub_positions.get(h.city, {"x": 400, "y": 100 + (idx * 110)})
+        pos = hub_positions.get(h.city, {"x": 620, "y": 120 + (idx * 180)})
         hub_map[h.id] = f"hub-{h.id}"
         nodes.append({
             "id": f"hub-{h.id}",
@@ -139,11 +139,11 @@ async def get_network_topology(
         w_y = wh_node["position"]["y"]
         offset_y = -20 if wh_rfid_counts[wh_id] == 1 else 25
         r_id = f"rfid-{r.id}"
-        
+
         nodes.append({
             "id": r_id,
             "type": "rfid",
-            "position": {"x": -120, "y": w_y + offset_y},
+            "position": {"x": -40, "y": w_y + offset_y},
             "data": {
                 "label": r.reader_id,
                 "status": "warning" if r.status == "error" else r.status,
