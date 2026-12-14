@@ -1,113 +1,195 @@
 <div align="center">
 
+<img src="docs/assets/hero-banner.svg" alt="ShopSphere Control Tower hero banner" width="100%">
+
 # ShopSphere Control Tower
 
-### AI-Powered Supply Chain Digital Twin
+### AI-powered supply chain digital twin and fulfillment operations platform
 
-**Live telemetry · RFID / IoT · AI agents · RAG operations · Scenario simulation**
-
-
-[![Python 3.12](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-6.x-646CFF?logo=vite&logoColor=white)](https://vitejs.dev)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.x-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](docker-compose.yml)
+
+<img src="docs/assets/typing.svg" alt="Animated ShopSphere introduction" width="900">
 
 </div>
 
----
+## Overview
 
-## 📋 Overview
+ShopSphere Control Tower is a full-stack supply chain operations application for monitoring fulfillment activity, inventory, warehouses, routes, RFID events, operational scenarios, and AI-generated recommendations.
 
-**ShopSphere Control Tower** is an enterprise-grade, AI-powered Digital Twin Control Tower providing end-to-end operational visibility, intelligent automation, and real-time decision support across complex e-commerce fulfillment networks — from multi-facility warehouse inventory and RFID sensor tracking to last-mile carrier delivery and policy-compliant RAG assistance.
+The frontend is a React 19 single-page application with TypeScript, Vite, React Flow, ECharts, and Leaflet. The backend is an asynchronous FastAPI application using SQLAlchemy, Pydantic, JWT authentication, WebSockets, a background telemetry simulator, and optional external LLM providers.
 
-Built with a high-performance **React 19 + TypeScript + Vite** frontend and a **FastAPI + Python** async backend, ShopSphere integrates multi-LLM intelligence (Gemini, OpenAI, Anthropic), Retrieval-Augmented Generation (RAG) over operational SOPs, and live telemetry to empower logistics teams with predictive analytics and instant anomaly resolution.
+## Problem Statement
 
----
+Fulfillment networks produce operational data across inventory, warehouses, orders, shipments, routes, RFID readers, alerts, and SOP documentation. Static dashboards make it difficult to correlate this information and evaluate operational decisions across a distributed network.
 
-## ✨ Features & Key Capabilities
+## Proposed Solution
 
-### 🛰️ Operational Dashboard & Live Telemetry
-- **Interactive Control Panel** — Real-time KPI summary cards (Fulfillment Rate, Inventory Accuracy, Active Shipments, Alert Frequencies).
-- **Geographic Network Tracking** — Interactive maps visualizing warehouse nodes, transit routes, and regional fulfillment hubs.
-- **Dynamic Alert Management** — Real-time notifications detailing inventory bottlenecks, sensor anomalies, and SLA violations.
+ShopSphere combines live and simulated operational data with a single control-tower interface:
 
-### 🏷️ Item-Level RFID & Warehouse Tracking
-- **Granular Inventory Monitoring** — Real-time status breakdown (In Stock, In Transit, Processing, Exceptions) across fulfillment zones.
-- **Interactive Product Distribution** — Product-level RFID charts powered by ECharts for seamless capacity planning.
-- **Automated RFID Telemetry Ingestion** — Track scanner events, signal strengths, and zone movements.
-
-### 📚 RAG SOP Policy & Intelligent Copilot
-- **Policy Retrieval-Augmented Generation (RAG)** — Instant vector search across operational standard operating procedures (e.g., Delhi NCR Returns Policy, Hazardous Materials Handling).
-- **Multi-Agent Control Tower** — AI agents monitoring inventory levels, routing anomalies, and return merchandise authorizations (RMA).
-- **Conversational AI Assistant** — Natural language interface powered by LLMs to answer operational queries with source citations.
-
-### 🔐 Security & Architecture
-- **JWT & Role-Based Access Control (RBAC)** — Enterprise security supporting Admin, Operations Manager, and Operator profiles.
-- **Clean Architecture** — Decoupled service layer, async database access, and clean Pydantic schema validation.
+- Aggregated fulfillment KPIs and alerts
+- Interactive warehouse and delivery-hub topology
+- Inventory and RFID / IoT monitoring
+- Scenario injection for operational disruption testing
+- AI-agent and optimization endpoints
+- Retrieval over local SOP documents
+- JWT-protected REST APIs and real-time WebSocket support
 
 ---
 
-## 🏛️ System Architecture
+## Key Features
+
+| Area | Implemented Capability |
+|---|---|
+| Operations dashboard | KPI aggregation, warehouse health, supplier monitoring, alerts, and scheduled frontend refresh |
+| Digital twin | React Flow warehouse, hub, and RFID network topology |
+| Inventory | Warehouse and product inventory endpoints with inventory ledger views |
+| RFID / IoT | RFID reader, ESP32 device, event stream, and hub movement monitoring |
+| Scenario simulation | Backend scenario injection and resolution endpoints |
+| AI agents | Inventory and recommendation analysis with database and SOP context |
+| RAG assistant | SOP chunk retrieval from local text documents and cached embeddings |
+| Optimization | Inventory-allocation and network optimization endpoints |
+| Authentication | JWT access and refresh tokens with protected API dependencies |
+| Audit | State-change audit-log endpoints and audit UI |
+
+## Core Modules
+
+- **Dashboard:** fulfillment KPIs, network map, route status, and operational feeds
+- **Digital Twin:** live React Flow topology with warehouse, hub, and RFID nodes
+- **Inventory:** stock records and safety-stock status
+- **RFID / IoT:** virtual RFID readers, ESP32 devices, and event analytics
+- **AI Agents:** demand, inventory, route, and recommendation orchestration
+- **RAG Assistant:** semantic retrieval from `backend/data/sops`
+- **Optimization:** inventory allocation and run-all endpoint
+- **Scenarios:** disruption injection and resolution workflows
+- **Reports and Audit:** operational reporting and audit-log views
+
+---
+
+## System Architecture
 
 ```mermaid
-graph TB
-    subgraph Client["🌐 Client Layer (React 19 + TypeScript)"]
-        UI["Single Page Application (Vite)"]
-        State["Zustand / TanStack React Query"]
-        Charts["ECharts & Leaflet Maps"]
-        UI --> State
-        UI --> Charts
-    end
+flowchart LR
+    Browser[React 19 SPA] -->|HTTP JSON| Vite[Vite Proxy or Nginx]
+    Vite --> API[FastAPI API v1]
 
-    subgraph API["⚡ API Layer (FastAPI Backend)"]
-        Router["REST Endpoint Routers"]
-        Auth["JWT Security & Auth"]
-        RAGService["RAG SOP Engine"]
-        AgentEngine["AI Control Tower Agents"]
-        
-        Router --> Auth
-        Router --> RAGService
-        Router --> AgentEngine
-    end
+    API --> Auth[JWT Authentication]
+    API --> Services[Business Services]
+    API --> WS[WebSocket Broadcast]
 
-    subgraph Data["💾 Persistence & Knowledge"]
-        DB[(SQLite / PostgreSQL DB)]
-        SOPDocs["SOP Documents & Policy Files"]
-        VectorDB[(Vector Embeddings / RAG Store)]
-        
-        RAGService --> SOPDocs
-        RAGService --> VectorDB
-        AgentEngine --> DB
-    end
+    Services --> ORM[SQLAlchemy Async ORM]
+    ORM --> DB[(SQLite Development / PostgreSQL Production)]
 
-    UI -->|HTTPS / JSON API| Router
+    Services --> Agents[AI Agent Service]
+    Services --> RAG[RAG Service]
+    Services --> Simulator[Background Simulator]
+
+    Agents --> LLM[OpenAI Compatible Provider]
+    RAG --> SOP[(SOP Text Files)]
+    RAG --> Cache[(Cached Embeddings JSON)]
+
+    LLM -. configured externally .-> Agents
+    LLM -. configured externally .-> RAG
+```
+
+## End-to-End Workflow
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant F as React Frontend
+    participant A as FastAPI
+    participant D as SQLAlchemy Database
+    participant S as Simulator
+    participant AI as LLM / RAG
+
+    U->>F: Sign in
+    F->>A: POST /api/v1/auth/login
+    A->>D: Verify user and password
+    D-->>A: Authenticated user
+    A-->>F: Access and refresh tokens
+
+    S->>D: Mutate orders, inventory, alerts, and telemetry
+    F->>A: Periodic protected API requests
+    A->>D: Aggregate dashboard and topology data
+    D-->>A: Operational records
+    A-->>F: JSON response
+
+    U->>F: Ask a RAG question or run diagnostics
+    F->>A: POST RAG or agent request
+    A->>AI: Retrieve SOP context or run provider request
+    AI-->>A: Answer or recommendation
+    A->>D: Persist recommendations or audit activity
+    A-->>F: Rendered operational result
 ```
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-| Domain | Framework / Tool | Description |
-| :--- | :--- | :--- |
-| **Frontend Framework** | React 19 + TypeScript | High-speed component UI |
-| **Build Tooling** | Vite 6 | Lightning-fast HMR and bundling |
-| **Styling & Icons** | Tailwind CSS 4 + Lucide React | Modern dark/light responsive design |
-| **Data Visualization** | ECharts + React Leaflet | Interactive charts & geospatial maps |
-| **State Management** | Zustand + TanStack Query | Client state & asynchronous server state |
-| **Backend Framework** | FastAPI (Python 3.12+) | Async REST API & OpenAPI documentation |
-| **Database & ORM** | SQLite / PostgreSQL + SQLAlchemy 2.0 | High-efficiency structured storage |
-| **AI / RAG Pipeline** | Google Gemini / OpenAI / LangChain | Intelligent agents & vector search SOP retrieval |
-| **Infrastructure** | Docker & PowerShell Scripts | Automated one-click startup and containerization |
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript 5, Vite 6, Tailwind CSS 4 |
+| State and data | Zustand, TanStack React Query, Axios |
+| Visualization | ECharts, React Leaflet, React Flow |
+| Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic 2 |
+| Data access | SQLAlchemy 2 async, aiosqlite, asyncpg, Alembic |
+| Authentication | PyJWT, pwdlib with Argon2 |
+| Real-time | WebSockets and an application broadcaster |
+| AI integration | OpenAI-compatible AsyncOpenAI client for OpenAI, Gemini, Groq, or OpenRouter |
+| RAG | Local SOP text chunks, cosine similarity, cached JSON embeddings |
+| Testing | Vitest, Testing Library, pytest, pytest-asyncio |
+| Deployment | Docker Compose, Nginx, PostgreSQL 16 |
+
+## Application Screenshots
+
+### RFID / IoT Monitoring
+
+<img src="docs/assets/screenshots/rfid-iot.png" alt="ShopSphere RFID and IoT monitoring interface" width="100%">
+
+### AI Agents
+
+<img src="docs/assets/screenshots/ai-agents.png" alt="ShopSphere AI agents interface" width="100%">
+
+### RAG Assistant
+
+<img src="docs/assets/screenshots/rag-assistant.png" alt="ShopSphere RAG assistant interface" width="100%">
+
+The screenshots above are captured from the running application.
+
+## AI and RAG Architecture
+
+```mermaid
+flowchart LR
+    Request[Agent or RAG Request] --> Context[Database Metrics or SOP Context]
+    Context --> Client[OpenAI-Compatible Async Client]
+    Client --> Provider[Configured External Provider]
+    Provider --> Response[Chat Response or Embeddings]
+    Response --> Parse[Recommendation Parsing or Cosine Search]
+    Parse --> API[FastAPI Response]
+
+    Request -. no provider key .-> Mock[Local Mock / Fallback Response]
+    Mock --> API
+```
+
+The provider is selected with `LLM_PROVIDER`: `openai`, `gemini`, `groq`, or `openrouter`. Missing credentials or unavailable API calls fall back to local mock responses in `llm_client.py`.
+
+RAG reads text files from `backend/data/sops`, creates document chunks, generates or loads embeddings, ranks chunks with cosine similarity, and sends retrieved context to the configured chat provider.
+
+## Database Architecture
+
+Development uses SQLite through `sqlite+aiosqlite`. Docker production configuration uses PostgreSQL 16 and asyncpg.
+
+The SQLAlchemy model set includes users, warehouses, products, suppliers, inventory, customers, orders, shipments, vehicles, routes, delivery hubs, RFID readers, ESP32 devices, RFID events, alerts, recommendations, incidents, KPI snapshots, and audit logs.
 
 ---
 
-## 🚀 Quick Start Guide
+## Installation and Setup
 
-### ⚡ Option 1: One-Click Startup (Windows PowerShell)
+### Windows One-Click Startup
 
 Run the included automated startup script to launch both the backend and frontend servers simultaneously:
 
@@ -121,15 +203,15 @@ powershell -ExecutionPolicy Bypass -File Start.ps1
 
 ---
 
-### 🛠️ Option 2: Manual Local Setup
+### Manual Local Setup
 
-#### 1️⃣ Clone the Repository
+#### 1. Clone the Repository
 ```bash
 git clone https://github.com/Kisharji/End-to-End-supply-chain-Automation.git
 cd End-to-End-supply-chain-Automation
 ```
 
-#### 2️⃣ Backend Setup
+#### 2. Backend Setup
 ```bash
 cd backend
 
@@ -147,7 +229,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-#### 3️⃣ Frontend Setup
+#### 3. Frontend Setup
 ```bash
 # Open a new terminal
 cd frontend
@@ -163,7 +245,7 @@ Open **`http://localhost:5173`** in your browser.
 
 ---
 
-### 🐳 Option 3: Docker Compose
+### Docker Compose
 
 ```bash
 # Copy environment file template
@@ -175,47 +257,150 @@ docker compose up -d --build
 
 ---
 
-## 📂 Project Structure
+## Environment Configuration
+
+Start from the repository template:
+
+```bash
+cp .env.example .env
+```
+
+Generate a JWT signing key:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+Set the generated value as `SECRET_KEY` in `.env`. Do not commit `.env` or API keys.
+
+| Variable | Required | Default | Purpose |
+|---|---|---|---|
+| `APP_ENV` | No | `development` | Application environment |
+| `APP_NAME` | No | `ShopSphere Control Tower` | Application name |
+| `LOG_LEVEL` | No | `INFO` | Structured logging level |
+| `DATABASE_URL` | No | SQLite URL | SQLAlchemy database connection |
+| `SECRET_KEY` | Yes | None | JWT signing secret |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | `30` | Access-token lifetime |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | No | `7` | Refresh-token lifetime |
+| `CORS_ORIGINS` | No | Local frontend origin | Allowed browser origins |
+| `LLM_PROVIDER` | No | `openai` | `openai`, `gemini`, `groq`, or `openrouter` |
+| `OPENAI_API_KEY` | Conditional | Empty | OpenAI API key |
+| `GEMINI_API_KEY` | Conditional | Empty | Gemini API key |
+| `GROQ_API_KEY` | Conditional | Empty | Groq API key |
+| `OPENROUTER_API_KEY` | Conditional | Empty | OpenRouter API key |
+| `VECTOR_DB_PATH` | No | `./data/vector_db` | RAG vector path setting |
+
+## Running the Application
+
+### Local development
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Start.ps1
+```
+
+- Frontend: http://localhost:5173
+- API docs: http://localhost:8000/api/docs
+- ReDoc: http://localhost:8000/redoc
+- Demo login: `admin@shopsphere.com` / `admin123`
+
+### Backend only
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate  # Windows
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+### Frontend only
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### Docker
+
+```bash
+cp .env.example .env
+# Set SECRET_KEY and optional provider keys
+docker compose up -d --build
+```
+
+Docker services expose the frontend on port `80`, the backend on port `8000`, and PostgreSQL on port `5432`.
+
+## Project Structure
 
 ```
-shopsphere-control-tower/
-├── Start.ps1                     # One-click startup script (PowerShell)
-├── docker-compose.yml            # Docker orchestration
-├── backend/                      # FastAPI Backend Application
+End-to-End-supply-chain-Automation/
+├── Start.ps1
+├── docker-compose.yml
+├── docker-compose.dev.yml
+├── .env.example
+├── backend/
 │   ├── app/
-│   │   ├── api/                  # API routes (Auth, Dashboard, RFID, RAG, etc.)
-│   │   ├── core/                 # App configuration & security settings
-│   │   ├── models/               # Database ORM models
-│   │   ├── schemas/              # Pydantic validation schemas
-│   │   ├── services/             # Business logic & AI agent engines
-│   │   └── main.py               # FastAPI application entrypoint
-│   ├── data/                     # SOP policy texts & RAG documents
-│   ├── shopsphere.db             # Pre-seeded database
-│   └── requirements.txt          # Python dependencies
-├── frontend/                     # React Frontend Application
+│   │   ├── api/v1/endpoints/    # REST and WebSocket routes
+│   │   ├── core/                 # Settings, database, security, WebSockets
+│   │   ├── models/               # SQLAlchemy entities
+│   │   ├── repositories/        # Base and user repositories
+│   │   ├── schemas/             # Pydantic request and response models
+│   │   ├── services/            # Dashboard, simulator, agents, RAG, auth
+│   │   └── main.py
+│   ├── data/
+│   │   ├── sops/                # Local SOP documents
+│   │   └── sop_embeddings.json  # Cached RAG embeddings
+│   ├── alembic/                 # Migration environment and revisions
+│   ├── tests/
+│   ├── requirements.txt
+│   └── pyproject.toml
+├── frontend/
 │   ├── src/
-│   │   ├── components/           # Reusable UI components & KPI cards
-│   │   ├── features/             # Feature modules (Dashboard, RFID, RAG, etc.)
-│   │   ├── services/             # Axios API client & endpoints
-│   │   ├── stores/               # Zustand state stores
-│   │   └── App.tsx               # Main application component
-│   ├── index.html                # HTML entry point
-│   ├── vite.config.ts            # Vite build configuration
-│   └── package.json              # Node dependencies & scripts
-└── README.md                     # Documentation
+│   │   ├── app/                 # Router and providers
+│   │   ├── components/          # Shared layout and UI components
+│   │   ├── features/            # Dashboard and functional modules
+│   │   ├── hooks/
+│   │   ├── lib/
+│   │   ├── services/
+│   │   ├── stores/
+│   │   └── types/
+│   ├── package.json
+│   └── vite.config.ts
+└── docs/
+    ├── architecture.md
+    ├── setup.md
+    └── assets/
+        ├── hero-banner.svg
+        ├── typing.svg
+        └── screenshots/
 ```
 
 ---
 
-## 📡 API Reference
+## API Reference
 
-Once the backend is running, interactive API documentation is available at:
-- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+Once the backend is running:
+
+- Swagger UI: http://localhost:8000/api/docs
+- ReDoc: http://localhost:8000/redoc
+- OpenAPI JSON: http://localhost:8000/api/openapi.json
+- Health endpoint: http://localhost:8000/api/v1/health
+
+Protected routes require `Authorization: Bearer <access_token>`.
 
 ---
 
-## 🤝 Contributing
+## Future Enhancements
+
+- Add a persistent vector database rather than JSON-cached embeddings
+- Add provider-specific integration tests and credential health checks
+- Expand RBAC enforcement across all state-changing endpoints
+- Add end-to-end and real-time WebSocket integration tests
+- Extend the Digital Twin layout for larger warehouse and hub datasets
+- Add a repository license file matching the project metadata
+
+## Contributing
 
 Contributions are welcome! Please follow these guidelines:
 
@@ -227,14 +412,18 @@ Contributions are welcome! Please follow these guidelines:
 
 ---
 
-## 📄 License
+## Contributors
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+- [Kisharji](https://github.com/Kisharji) - repository owner and project maintainer
+
+## License
+
+The backend package metadata declares MIT licensing in `backend/pyproject.toml`. A repository-level `LICENSE` file is not currently present.
 
 ---
 
 <div align="center">
 
-**Built with ❤️ for Modern E-Commerce Supply Chain Optimization**
+**ShopSphere Control Tower**
 
 </div>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="52" viewBox="0 0 900 52" role="img" aria-label="Animated ShopSphere introduction">
+  <rect width="900" height="52" rx="8" fill="#0B1220"/>
+  <text x="24" y="34" fill="#94A3B8" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="18">&gt; </text>
+  <text fill="#38BDF8" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="18">
+    <tspan x="46" y="34">Monitoring fulfillment operations across the digital twin</tspan>
+    <animate attributeName="opacity" values="1;1;0.35;1" dur="4s" repeatCount="indefinite"/>
+  </text>
+  <rect x="824" y="17" width="2" height="21" fill="#14B8A6"><animate attributeName="opacity" values="1;0;1" dur="1s" repeatCount="indefinite"/></rect>
+</svg>
